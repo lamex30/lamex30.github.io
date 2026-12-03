@@ -426,21 +426,6 @@ body.loading{overflow:hidden}
 }
 
 /* ============ UNIQUE XEROX / INK MECHANICS ============ */
-/* 1. Velocity Ink Echo (hard stepped typographic trail along drag vector, zero blur) */
-.world{--evx:0;--evy:0}
-.world.moving .cluster-label b{
-  text-shadow:
-    calc(var(--evx) * -1px) calc(var(--evy) * -1px) 0 rgba(0,0,0,.22),
-    calc(var(--evx) * -2px) calc(var(--evy) * -2px) 0 rgba(196,0,22,.16),
-    calc(var(--evx) * -3px) calc(var(--evy) * -3px) 0 rgba(0,0,0,.09);
-}
-.world.moving .print.held{
-  box-shadow:
-    calc(var(--evx) * -1.2px) calc(var(--evy) * -1.2px) 0 rgba(0,0,0,.24),
-    calc(var(--evx) * -2.2px) calc(var(--evy) * -2.2px) 0 rgba(196,0,22,.18),
-    14px 18px 0 rgba(0,0,0,.26);
-}
-
 /* 2. Rubber Ink Stamp on Double-Click (stays in world coords, moves with works) */
 .ink-stamp{
   position:absolute;left:0;top:0;z-index:1;pointer-events:none;user-select:none;
@@ -805,23 +790,7 @@ desk.addEventListener('wheel', e => {
   zoomAt(Math.exp(-dy * (e.ctrlKey ? .01 : .0018)), e.clientX - r.left, e.clientY - r.top);
 }, { passive:false });
 
-let drag = null;
-let echoVx = 0, echoVy = 0, echoRaf = 0, lastSmearAt = 0;
-function pushEcho(vx, vy){
-  if(reduced) return;
-  echoVx = Math.max(-18, Math.min(18, echoVx * .45 + vx * .55));
-  echoVy = Math.max(-18, Math.min(18, echoVy * .45 + vy * .55));
-  world.classList.add('moving');
-  if(!echoRaf){
-    (function decay(){
-      world.style.setProperty('--evx', echoVx.toFixed(2));
-      world.style.setProperty('--evy', echoVy.toFixed(2));
-      echoVx *= .78; echoVy *= .78;
-      if(Math.hypot(echoVx, echoVy) > .25){ echoRaf = requestAnimationFrame(decay); }
-      else { echoVx = 0; echoVy = 0; echoRaf = 0; world.style.setProperty('--evx', '0'); world.style.setProperty('--evy', '0'); world.classList.remove('moving'); }
-    })();
-  }
-}
+let drag = null, lastSmearAt = 0;
 function spawnSmear(clientX, clientY, stepX, stepY, speed){
   if(reduced) return;
   const now = performance.now();
@@ -864,7 +833,6 @@ desk.addEventListener('pointermove', e => {
   drag.lx = e.clientX; drag.ly = e.clientY;
   if(Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
   const spd = Math.hypot(stepX, stepY);
-  if(spd > 4) pushEcho(stepX * .5, stepY * .5);
   if(drag.print){ drag.print.style.setProperty('--x', (drag.ox + dx / cam.s) + 'px'); drag.print.style.setProperty('--y', (drag.oy + dy / cam.s) + 'px'); }
   else {
     cam.x = drag.ox + dx; cam.y = drag.oy + dy; applyCam();
