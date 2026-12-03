@@ -424,8 +424,98 @@ body.loading{overflow:hidden}
   .mag-crop .c3{bottom:-7px;left:-7px;border-width:0 0 2.5px 2.5px}
   .mag-crop .c4{bottom:-7px;right:-7px;border-width:0 2.5px 2.5px 0}
 }
+
+/* ============ UNIQUE XEROX / INK MECHANICS ============ */
+/* 1. Velocity Ink Echo (hard stepped typographic trail along drag vector, zero blur) */
+.world{--evx:0;--evy:0}
+.world.moving .cluster-label b{
+  text-shadow:
+    calc(var(--evx) * -1px) calc(var(--evy) * -1px) 0 rgba(0,0,0,.22),
+    calc(var(--evx) * -2px) calc(var(--evy) * -2px) 0 rgba(196,0,22,.16),
+    calc(var(--evx) * -3px) calc(var(--evy) * -3px) 0 rgba(0,0,0,.09);
+}
+.world.moving .print.held{
+  box-shadow:
+    calc(var(--evx) * -1.2px) calc(var(--evy) * -1.2px) 0 rgba(0,0,0,.24),
+    calc(var(--evx) * -2.2px) calc(var(--evy) * -2.2px) 0 rgba(196,0,22,.18),
+    14px 18px 0 rgba(0,0,0,.26);
+}
+
+/* 2. Rubber Ink Stamp on Double-Click (stays in world coords, moves with works) */
+.ink-stamp{
+  position:absolute;left:0;top:0;z-index:1;pointer-events:none;user-select:none;
+  transform:translate(-50%,-50%) rotate(var(--sr,0deg));
+  animation:stampHit .17s var(--ease-out) forwards;
+}
+@keyframes stampHit{
+  0%{transform:translate(-50%,-50%) rotate(var(--sr,0deg)) scale(1.32);opacity:.3}
+  65%{transform:translate(-50%,-50%) rotate(var(--sr,0deg)) scale(.95);opacity:1}
+  100%{transform:translate(-50%,-50%) rotate(var(--sr,0deg)) scale(1);opacity:.9}
+}
+.ink-stamp img.st-sm{width:54px;height:54px;display:block;mix-blend-mode:multiply}
+.ink-stamp img.st-px{height:20px;width:auto;display:block;image-rendering:pixelated;mix-blend-mode:multiply}
+.ink-stamp .st-box{
+  display:inline-block;padding:4px 9px;border:2.5px solid var(--ink);
+  font:700 12px/1 var(--f-code);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink);background:transparent;filter:url(#xeroxEdge);
+}
+.ink-stamp .st-box.red{border-color:var(--red-hi);color:var(--red-hi)}
+.ink-stamp .st-script{
+  font:400 28px/1 var(--f-script);color:var(--red);filter:url(#xeroxEdge);white-space:nowrap;
+}
+
+/* 3. Dry-Brush Drag Smear (1-bit toner scratches on fast fling, zero blur) */
+.ink-smear{
+  position:absolute;left:0;top:0;z-index:1;pointer-events:none;
+  transform-origin:left center;
+  background:repeating-linear-gradient(
+    to bottom,
+    rgba(0,0,0,.92) 0 2px, transparent 2px 4px,
+    rgba(0,0,0,.7) 4px 5.5px, transparent 5.5px 9px,
+    rgba(0,0,0,.85) 9px 10.5px, transparent 10.5px 15px
+  );
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 14%,#000 68%,transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0%,#000 14%,#000 68%,transparent 100%);
+  animation:smearDry .62s ease-out forwards;
+}
+@keyframes smearDry{
+  0%{opacity:.42}
+  100%{opacity:0}
+}
+
+/* 5. Exposure Loupe (hold E / Space to reveal hidden white-ink layer) */
+.uv-layer{
+  position:fixed;inset:0;z-index:28;pointer-events:none;overflow:hidden;
+  opacity:0;clip-path:inset(100% 100% 100% 100%);
+}
+.uv-layer.on{opacity:1}
+.uv-world{position:absolute;left:0;top:0;transform-origin:0 0}
+.uv-note{
+  position:absolute;pointer-events:none;user-select:none;white-space:nowrap;
+  color:var(--red-hi);filter:url(#xeroxEdge);
+}
+.uv-note.code{font:700 13px/1.2 var(--f-code);letter-spacing:.14em;text-transform:uppercase;padding:3px 7px;border:1.5px solid var(--red-hi);background:rgba(255,255,255,.92)}
+.uv-note.script{font:400 32px/1 var(--f-script);color:var(--red)}
+.uv-note.big{font:700 42px/.9 var(--f-serif);letter-spacing:-.03em;text-transform:uppercase;color:var(--ink)}
+.uv-note.big i{font-style:normal;color:var(--red-hi)}
+.uv-note img{width:68px;height:68px;display:block;opacity:.9}
+.uv-loupe{
+  position:fixed;top:0;left:0;z-index:96;width:220px;height:220px;pointer-events:none;
+  border:2px solid var(--red-hi);background:rgba(196,0,22,.035);
+  box-shadow:0 0 0 1px rgba(0,0,0,.35) inset;
+  opacity:0;transition:opacity .1s;will-change:transform;
+}
+.uv-loupe.on{opacity:1}
+.uv-loupe::before,.uv-loupe::after{content:"";position:absolute;background:var(--red-hi)}
+.uv-loupe::before{left:50%;top:-7px;width:2px;height:12px;margin-left:-1px}
+.uv-loupe::after{left:-7px;top:50%;width:12px;height:2px;margin-top:-1px}
+.uv-loupe span{
+  position:absolute;left:6px;top:6px;padding:2px 5px;background:var(--red-hi);color:#fff;
+  font:700 8.5px/1 var(--f-code);letter-spacing:.1em;
+}
+
 @media (max-width:720px){
-  .minimap,.ink-cursor,.mag-crop{display:none!important}
+  .minimap,.ink-cursor,.mag-crop,.uv-layer,.uv-loupe{display:none!important}
   .feed .print.note,.feed .print.eden-card{width:auto;margin-inline:4px}
 }
 </style>
@@ -474,6 +564,8 @@ body.loading{overflow:hidden}
 </div>
 <div class="mag-crop" id="magCrop" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
 <div class="ink-cursor" id="inkCursor" aria-hidden="true"><span class="cx"></span><span class="cy"></span><span class="clbl" id="inkCurLbl">DRAG</span></div>
+<div class="uv-layer" id="uvLayer" aria-hidden="true"><div class="uv-world" id="uvWorld"></div></div>
+<div class="uv-loupe" id="uvLoupe" aria-hidden="true"><span>UV // EXPOSE</span></div>
 
 <section class="about" id="about" hidden></section>
 <main class="feed" id="feed"></main>
@@ -503,9 +595,9 @@ body.loading{overflow:hidden}
 const $ = s => document.querySelector(s);
 let lang = 'ru';
 const T = {
-  ru:{ hint:'удерживай и тащи · колесо — масштаб · клик — открыть', hintMusic:'удерживай и тащи · колесо — масштаб · клик — слушать',
+  ru:{ hint:'тащи стол · колесо — масштаб · 2×клик — штамп · E — просветка', hintMusic:'тащи стол · клик — слушать · 2×клик — штамп · E — просветка',
        home:'↩ Вернуться к работам', close:'закрыть ✕', pcs:'шт.', copied:'Скопировано!', open:'открыть ↗', copy:'клик — скопировать' },
-  en:{ hint:'hold and drag · wheel to zoom · click to open', hintMusic:'hold and drag · wheel to zoom · click to play',
+  en:{ hint:'drag desk · wheel to zoom · dbl-click — stamp · hold E — expose', hintMusic:'drag desk · click to play · dbl-click — stamp · hold E — expose',
        home:'↩ Back to the work', close:'close ✕', pcs:'pcs', copied:'Copied!', open:'open ↗', copy:'click to copy' }
 };
 const TABS = [
@@ -677,7 +769,9 @@ let cam = { x:0, y:0, s:1 };
 let bounds = { x0:0, y0:0, x1:1, y1:1 };
 let clusters = {};
 function applyCam(){
-  world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
+  const tr = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
+  world.style.transform = tr;
+  if(uvWorld) uvWorld.style.transform = tr;
   desk.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
   desk.style.backgroundSize = `${512*cam.s}px ${512*cam.s}px`;
   const w = desk.clientWidth, h = desk.clientHeight;
@@ -712,6 +806,44 @@ desk.addEventListener('wheel', e => {
 }, { passive:false });
 
 let drag = null;
+let echoVx = 0, echoVy = 0, echoRaf = 0, lastSmearAt = 0;
+function pushEcho(vx, vy){
+  if(reduced) return;
+  echoVx = Math.max(-18, Math.min(18, echoVx * .45 + vx * .55));
+  echoVy = Math.max(-18, Math.min(18, echoVy * .45 + vy * .55));
+  world.classList.add('moving');
+  if(!echoRaf){
+    (function decay(){
+      world.style.setProperty('--evx', echoVx.toFixed(2));
+      world.style.setProperty('--evy', echoVy.toFixed(2));
+      echoVx *= .78; echoVy *= .78;
+      if(Math.hypot(echoVx, echoVy) > .25){ echoRaf = requestAnimationFrame(decay); }
+      else { echoVx = 0; echoVy = 0; echoRaf = 0; world.style.setProperty('--evx', '0'); world.style.setProperty('--evy', '0'); world.classList.remove('moving'); }
+    })();
+  }
+}
+function spawnSmear(clientX, clientY, stepX, stepY, speed){
+  if(reduced) return;
+  const now = performance.now();
+  if(now - lastSmearAt < 58) return;
+  lastSmearAt = now;
+  const r = desk.getBoundingClientRect();
+  const wx = (clientX - r.left - cam.x) / cam.s;
+  const wy = (clientY - r.top - cam.y) / cam.s;
+  const ang = Math.atan2(stepY, stepX) * 180 / Math.PI;
+  const w = Math.min(190, 56 + speed * 1.9) / cam.s;
+  const h = (14 + Math.random() * 8) / cam.s;
+  const el = document.createElement('span');
+  el.className = 'ink-smear';
+  el.style.left = wx.toFixed(1) + 'px';
+  el.style.top = wy.toFixed(1) + 'px';
+  el.style.width = w.toFixed(1) + 'px';
+  el.style.height = h.toFixed(1) + 'px';
+  el.style.transform = `translate(-50%,-50%) rotate(${ang.toFixed(1)}deg)`;
+  el.addEventListener('animationend', () => el.remove(), { once:true });
+  world.appendChild(el);
+}
+
 desk.addEventListener('dragstart', e => e.preventDefault());
 desk.addEventListener('selectstart', e => e.preventDefault());
 desk.addEventListener('pointerdown', e => {
@@ -720,7 +852,7 @@ desk.addEventListener('pointerdown', e => {
   if(document.getSelection) document.getSelection().removeAllRanges();
   world.classList.remove('fly');
   const p = e.target.closest('.print');
-  drag = { id:e.pointerId, sx:e.clientX, sy:e.clientY, moved:false, print:p,
+  drag = { id:e.pointerId, sx:e.clientX, sy:e.clientY, lx:e.clientX, ly:e.clientY, moved:false, print:p,
            ox: p ? parseFloat(p.style.getPropertyValue('--x')) : cam.x, oy: p ? parseFloat(p.style.getPropertyValue('--y')) : cam.y };
   desk.setPointerCapture(e.pointerId);
   if(p){ p.classList.add('held'); p.parentNode.appendChild(p); } else desk.classList.add('dragging');
@@ -728,9 +860,16 @@ desk.addEventListener('pointerdown', e => {
 desk.addEventListener('pointermove', e => {
   if(!drag || e.pointerId !== drag.id) return;
   const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  const stepX = e.clientX - drag.lx, stepY = e.clientY - drag.ly;
+  drag.lx = e.clientX; drag.ly = e.clientY;
   if(Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+  const spd = Math.hypot(stepX, stepY);
+  if(spd > 4) pushEcho(stepX * .5, stepY * .5);
   if(drag.print){ drag.print.style.setProperty('--x', (drag.ox + dx / cam.s) + 'px'); drag.print.style.setProperty('--y', (drag.oy + dy / cam.s) + 'px'); }
-  else { cam.x = drag.ox + dx; cam.y = drag.oy + dy; applyCam(); }
+  else {
+    cam.x = drag.ox + dx; cam.y = drag.oy + dy; applyCam();
+    if(spd > 24) spawnSmear(e.clientX, e.clientY, stepX, stepY, spd);
+  }
 });
 function endDrag(e){
   if(!drag || e.pointerId !== drag.id) return;
@@ -743,6 +882,88 @@ function endDrag(e){
 desk.addEventListener('pointerup', endDrag);
 desk.addEventListener('pointercancel', endDrag);
 desk.addEventListener('keydown', e => { if((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('print')){ e.preventDefault(); activate(e.target); } });
+
+/* ---------------- 2. rubber ink stamp on double-click ---------------- */
+const STAMPS = [
+  () => `<img class="st-sm" src="assets/xerox/lx_smiley.png" alt="">`,
+  () => `<img class="st-px" src="assets/xerox/swag_px.png?v=2" alt="">`,
+  () => `<span class="st-box red">SWAHG // OK</span>`,
+  () => `<span class="st-box">XEROX 1-BIT</span>`,
+  () => `<span class="st-script">* lamex *</span>`
+];
+let stampIdx = 0;
+desk.addEventListener('dblclick', e => {
+  if(tab === 'home' || !lb.hidden || e.target.closest('.print')) return;
+  const r = desk.getBoundingClientRect();
+  const wx = (e.clientX - r.left - cam.x) / cam.s;
+  const wy = (e.clientY - r.top - cam.y) / cam.s;
+  const st = document.createElement('div');
+  st.className = 'ink-stamp';
+  st.style.left = wx.toFixed(1) + 'px';
+  st.style.top = wy.toFixed(1) + 'px';
+  st.style.setProperty('--sr', ((Math.random() * 28) - 14).toFixed(1) + 'deg');
+  st.innerHTML = STAMPS[stampIdx++ % STAMPS.length]();
+  world.appendChild(st);
+  const all = world.querySelectorAll('.ink-stamp');
+  if(all.length > 28) all[0].remove();
+});
+
+/* ---------------- 5. exposure loupe (hold E / Space to reveal white-ink layer) ---------------- */
+const uvLayer = $('#uvLayer'), uvWorld = $('#uvWorld'), uvLoupe = $('#uvLoupe');
+let uvOn = false, ptrX = innerWidth / 2, ptrY = innerHeight / 2;
+const UV_ITEMS = [
+  { cls:'big', html:'4L13N <i>C0NN3CT</i>' },
+  { cls:'script', html:'vitiligo was here' },
+  { cls:'code', html:'// NO AI SLOP' },
+  { cls:'script', html:'даже в кризис есть свэг' },
+  { cls:'code', html:'#lxSWAHG // 1-BIT XEROX' },
+  { cls:'big', html:'COPY <i>01</i>' },
+  { cls:'code', html:'BLENDER · AE · PS · DAW' },
+  { cls:'img', html:'<img src="assets/xerox/lx_smiley.png" alt="">' }
+];
+function buildUVLayer(){
+  if(!uvWorld) return;
+  uvWorld.innerHTML = '';
+  if(tab === 'home') return;
+  const r = rnd(97 + tab.length * 13);
+  const w = Math.max(500, bounds.x1 - bounds.x0);
+  const h = Math.max(400, bounds.y1 - bounds.y0);
+  uvWorld.innerHTML = UV_ITEMS.map(it => {
+    const x = bounds.x0 + r() * w;
+    const y = bounds.y0 + r() * h;
+    const rot = ((r() - .5) * 20).toFixed(1);
+    return `<div class="uv-note ${it.cls}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;transform:rotate(${rot}deg)">${it.html}</div>`;
+  }).join('');
+}
+function paintUV(){
+  if(!uvLayer || !uvLoupe) return;
+  if(!uvOn || tab === 'home' || !lb.hidden){
+    uvLayer.classList.remove('on'); uvLoupe.classList.remove('on');
+    uvLayer.style.clipPath = 'inset(100% 100% 100% 100%)';
+    return;
+  }
+  const half = 110;
+  const top = Math.max(0, ptrY - half);
+  const left = Math.max(0, ptrX - half);
+  const right = Math.max(0, innerWidth - (ptrX + half));
+  const bottom = Math.max(0, innerHeight - (ptrY + half));
+  uvLayer.style.clipPath = `inset(${top.toFixed(1)}px ${right.toFixed(1)}px ${bottom.toFixed(1)}px ${left.toFixed(1)}px)`;
+  uvLayer.classList.add('on');
+  uvLoupe.style.transform = `translate3d(${(ptrX - half).toFixed(1)}px,${(ptrY - half).toFixed(1)}px,0)`;
+  uvLoupe.classList.add('on');
+}
+document.addEventListener('pointermove', e => { ptrX = e.clientX; ptrY = e.clientY; if(uvOn) paintUV(); }, { passive:true });
+addEventListener('keydown', e => {
+  if(e.repeat || tab === 'home' || !lb.hidden) return;
+  if(e.code === 'KeyE' || (e.code === 'Space' && !e.target.closest('button,a,input,textarea,.print'))){
+    if(e.code === 'Space') e.preventDefault();
+    uvOn = true; paintUV();
+  }
+});
+addEventListener('keyup', e => {
+  if(e.code === 'KeyE' || e.code === 'Space'){ uvOn = false; paintUV(); }
+});
+addEventListener('blur', () => { if(uvOn){ uvOn = false; paintUV(); } });
 addEventListener('resize', () => { applyCam(); positionTabPill(true); });
 desk.addEventListener('scroll', () => { if(desk.scrollTop || desk.scrollLeft){ desk.scrollTop = 0; desk.scrollLeft = 0; } });
 
@@ -1061,12 +1282,12 @@ function updateSigils(t){
 }
 let firstCluster = null;
 function buildDesk(focus){
-  stopAudio(); hideInkUI();
+  stopAudio(); hideInkUI(); uvOn = false; paintUV();
   world.innerHTML = ''; REG = []; clusters = {}; delay = 0;
   document.body.classList.toggle('on-home', tab === 'home');
   updateSigils(tab);
   setHint();
-  if(tab === 'home'){ renderHome(); $('#feed').innerHTML = ''; return; }
+  if(tab === 'home'){ renderHome(); $('#feed').innerHTML = ''; buildUVLayer(); return; }
   $('#about').hidden = true;
   const out = BUILD[tab](rnd(11 + tab.length));
   world.innerHTML = U(out.html);
@@ -1076,7 +1297,7 @@ function buildDesk(focus){
   requestAnimationFrame(() => {
     const c = clusters[focus || out.first] || clusters[out.first];
     if(c) flyTo(c.x0 - 40, c.y0 - 40, c.x1 + 40, c.y1 + 40, 40);
-    world.classList.remove('fly'); buildMinimap(); applyCam();
+    world.classList.remove('fly'); buildMinimap(); buildUVLayer(); applyCam();
     if(focus) setTimeout(() => focusCluster(focus), 60);
   });
 }
@@ -1149,7 +1370,7 @@ const lb = $('#lb');
 let lbGal = [], lbI = 0, lbOriginEl = null;
 function openLb(gal, i, originEl = null){
   lbGal = gal; lbI = i; lbOriginEl = originEl;
-  hideInkUI();
+  hideInkUI(); uvOn = false; paintUV();
   lb.classList.remove('closing');
   showLb(0);
   const from = (!reduced && originEl && originEl.isConnected) ? originEl.getBoundingClientRect() : null;
