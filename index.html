@@ -40,14 +40,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--red);outline-offset:3px}
 [hidden]{display:none!important}
 
-/* Static monochrome background art + static monochrome grain STRICTLY BEHIND works (never covers artwork!) */
+/* Pure white paper + slightly blurred ink-bled black grid dots (strictly behind works!) */
 .bg-art{
   position:fixed;inset:0;z-index:0;pointer-events:none;
   background-color:#FFFFFF;
-  background-image:var(--tab-bg,url(assets/xerox/bg_home.webp));
-  background-position:center;background-size:cover;background-repeat:no-repeat;
-  opacity:.42;
-  transition:opacity .25s ease;
+  background-image:radial-gradient(circle,rgba(0,0,0,.92) 0,rgba(0,0,0,.76) 1.7px,rgba(0,0,0,.24) 3.2px,transparent 4.8px);
+  background-size:38px 38px;
+  background-position:19px 19px;
+  filter:url(#dotBleed);
 }
 .grain-overlay{
   position:fixed;inset:0;z-index:1;pointer-events:none;
@@ -302,7 +302,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 
 /* ============ PRELOADER: XEROX SCAN-BAR ROLL ============ */
-.pre{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:#FFFFFF url(assets/xerox/art_home.jpg) center/cover no-repeat;-webkit-user-select:none;user-select:none;touch-action:none;transition:transform .42s cubic-bezier(.75,0,.2,1) .12s}
+.pre{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background-color:#FFFFFF;background-image:radial-gradient(circle,rgba(0,0,0,.92) 0,rgba(0,0,0,.76) 1.7px,rgba(0,0,0,.24) 3.2px,transparent 4.8px);background-size:38px 38px;background-position:19px 19px;-webkit-user-select:none;user-select:none;touch-action:none;transition:transform .42s cubic-bezier(.75,0,.2,1) .12s}
 .pre.invert{filter:invert(1)}
 .pre.done{transform:translateY(-102%)}
 .pre-scan-wrap{position:relative;width:min(520px,92vw);padding:34px 24px;border:2.5px solid var(--ink);background:#fff;box-shadow:10px 10px 0 #000;overflow:hidden}
@@ -393,6 +393,10 @@ body.loading{overflow:hidden}
   <filter id="xeroxEdge">
     <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="dotBleed">
+    <feTurbulence type="fractalNoise" baseFrequency="0.14" numOctaves="2" result="dn"/>
+    <feDisplacementMap in="SourceGraphic" in2="dn" scale="1.7" xChannelSelector="R" yChannelSelector="G"/>
   </filter>
 </svg>
 
@@ -862,20 +866,7 @@ const BUILD = {
     return { html, feed: feedSec('connect', L ? 'связь' : 'contact', feed), first:'connect' };
   }
 };
-const TAB_BG = {
-  home:'assets/xerox/art_home.jpg?v=3',
-  design:'assets/xerox/art_design.jpg?v=3',
-  dev:'assets/xerox/art_dev.jpg?v=3',
-  '3d':'assets/xerox/art_3d.jpg?v=3',
-  video:'assets/xerox/art_video.jpg?v=3',
-  music:'assets/xerox/art_music.jpg?v=3',
-  characters:'assets/xerox/art_characters.jpg?v=3',
-  connect:'assets/xerox/art_connect.jpg?v=3'
-};
-function updateSigils(t){
-  const bg = TAB_BG[t] || TAB_BG.home;
-  document.body.style.setProperty('--tab-bg', `url(${bg})`);
-}
+function updateSigils(){}
 let firstCluster = null;
 function buildDesk(focus){
   stopAudio();
