@@ -3,192 +3,315 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="LAMEX — портфолио: дизайн, вайбкод-сайты, музыка, 3D, видео, персонажи и скины.">
-<meta name="theme-color" content="#F2EDE3">
-<title>LAMEX</title>
+<meta name="description" content="LAMEX SWAHG — портфолио: дизайн, вайбкод-сайты, музыка, 3D, видео, персонажи.">
+<meta name="theme-color" content="#FFFFFF">
+<title>LAMEX SWAHG</title>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=PT+Mono&family=Press+Start+2P&family=Rubik+Mono+One&family=Playfair+Display:ital,wght@1,900&family=Monoton&family=Bungee+Shade&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,600;1,700&family=Fira+Code:wght@400;700&family=Marck+Script&family=PT+Mono&display=swap">
 <style>
-/* Layout: a fixed paper header with a shape-shifting wordmark and tabs; each tab is an endless dotted desk of pinned printouts */
+/* LAMEX SWAHG — Raw Gritty Xerox Zine + Stretched Serif + 3D Vitiligo */
 :root{
-  --paper:#F2EDE3;
-  --paper-2:#E9E2D4;
-  --sheet:#FFFDF8;
-  --ink:#141414;
-  --ink-2:#55514A;
-  --red:#FF2A1A;
-  --yellow:#FFD60A;
-  --dot:rgba(20,20,20,.13);
+  --paper:#F5F5F3;
+  --paper-2:#E8E8E4;
+  --sheet:#FFFFFF;
+  --ink:#000000;
+  --ink-2:#4A4A46;
+  --red:#A80012;
+  --red-hi:#C40016;
+  --f-serif:"Cormorant Garamond",Georgia,serif;
+  --f-script:"Marck Script",cursive;
   --f-code:"Fira Code",ui-monospace,Menlo,monospace;
   --f-mono:"PT Mono",ui-monospace,Menlo,monospace;
-  --spring:cubic-bezier(.2,1.5,.35,1);
-  --out:cubic-bezier(.2,.9,.25,1);
-  --headh:74px;
-  --sh:rgba(20,20,20,.26);
+  --headh:70px;
+  --sh:#000000;
   color-scheme:light;
 }
 *,*::before,*::after{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--f-mono);overflow:hidden}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 14px/1.55 var(--f-mono);overflow:hidden}
 .head,.stack,.desk,.home,.hint{-webkit-user-select:none;user-select:none}
 img{-webkit-user-drag:none;user-drag:none}
 button{font:inherit;color:inherit;cursor:pointer}
-::selection{background:var(--yellow);color:var(--ink)}
-:focus-visible{outline:2px dashed var(--red);outline-offset:3px}
+::selection{background:var(--red);color:#fff}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 [hidden]{display:none!important}
 
-/* ============ HEADER ============ */
-.head{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:40;height:var(--headh);display:flex;align-items:center;gap:18px;padding:0 18px;background:var(--paper);border-bottom:2px solid var(--ink)}
-.logo{flex:0 0 auto;width:220px;height:52px;display:flex;align-items:center;border:0;background:none;padding:0;white-space:nowrap;line-height:1;overflow:visible}
-.logo span{display:inline-block;transition:transform .35s var(--spring)}
-.logo .ast{color:var(--red)}
-.logo-meta{font:400 10px/1.2 var(--f-mono);color:var(--ink-2);letter-spacing:.06em;white-space:nowrap}
-.tabs{display:flex;gap:4px;margin-left:auto;align-items:stretch;height:100%}
-.tab{position:relative;display:flex;align-items:center;gap:6px;border:0;background:none;padding:0 12px;font:500 13px/1 var(--f-code);letter-spacing:.02em;border-inline:1.5px solid transparent;transition:background .2s}
-.tab:hover{background:var(--paper-2)}
-.tab .i{font-size:10px;color:var(--ink-2)}
-.tab[aria-current="true"]{background:var(--ink);color:var(--paper)}
-.tab[aria-current="true"] .i{color:var(--yellow)}
-.tab .chev{display:inline-block;transition:transform .35s var(--spring);font-size:11px}
-.tab[aria-expanded="true"] .chev{transform:rotate(180deg)}
-.lang{display:flex;border:1.5px solid var(--ink);margin-left:6px}
-.lang button{border:0;background:none;padding:6px 8px;font:500 11px/1 var(--f-code)}
-.lang button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-
-/* sheet stack under a tab (from the sketch: big category card, smaller sheets under it) */
-.stack{position:fixed;z-index:45;top:calc(var(--headh) + env(safe-area-inset-top,0px) - 2px);width:260px;perspective:800px;pointer-events:none}
-.stack.open{pointer-events:auto}
-.stack .sheet{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:-2px;border:2px solid var(--ink);background:var(--sheet);padding:12px 14px;font:500 14px/1 var(--f-code);text-align:left;transform-origin:50% 0;transform:rotateX(-92deg);opacity:0;transition:transform .5s var(--spring),opacity .15s,background .15s}
-.stack .sheet:first-child{border-top-width:2px}
-.stack .sheet small{font:400 11px/1 var(--f-mono);color:var(--ink-2)}
-.stack.open .sheet{transform:none;opacity:1}
-.stack .sheet:hover{background:var(--yellow)}
-.stack .sheet:hover small{color:var(--ink)}
-.stack .sheet .n{color:var(--red);margin-right:8px}
-
-/* ============ DESK ============ */
-.desk{position:fixed;inset:calc(var(--headh) + env(safe-area-inset-top,0px)) 0 0 0;overflow:hidden;cursor:grab;touch-action:none;
-  background-color:var(--paper);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.4px);background-size:28px 28px}
-.desk.dragging{cursor:grabbing}
-.world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-.world.fly{transition:transform .9s cubic-bezier(.65,0,.2,1)}
-
-.cluster-label{position:absolute;display:flex;align-items:baseline;gap:10px;white-space:nowrap;pointer-events:none;transform:rotate(-2deg)}
-.cluster-label b{font:700 44px/1 var(--f-code);letter-spacing:-1px}
-.cluster-label b i{font-style:normal;color:var(--red)}
-.cluster-label span{font:400 13px/1 var(--f-mono);color:var(--ink-2)}
-
-.print{position:absolute;left:0;top:0;padding:12px 12px 10px;background:var(--sheet);border:1px solid rgba(20,20,20,.12);
-  box-shadow:5px 5px 0 var(--sh);cursor:pointer;user-select:none;-webkit-user-drag:none;
-  transform:translate(var(--x),var(--y)) rotate(var(--r));transition:box-shadow .25s var(--out),transform .45s var(--spring)}
-.print img{display:block;width:100%;height:auto;pointer-events:none;background:var(--paper-2)}
-.print figcaption{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font:400 11px/1.2 var(--f-mono);color:var(--ink-2)}
-.print figcaption b{font:500 12px/1.2 var(--f-code);color:var(--ink)}
-.print .tape,.pre-sheet .tape{position:absolute;top:-11px;left:50%;width:72px;height:22px;margin-left:-36px;background:var(--yellow);opacity:.82;transform:rotate(var(--tr,-4deg));
-  clip-path:polygon(3% 0,97% 4%,100% 50%,96% 100%,2% 96%,0 50%)}
-.print:hover{box-shadow:8px 8px 0 var(--sh);transform:translate(var(--x),var(--y)) rotate(calc(var(--r) * .4)) translateY(-4px) scale(1.015);z-index:5}
-.print.held{transition:box-shadow .2s;box-shadow:13px 13px 0 var(--sh);transform:translate(var(--x),var(--y)) rotate(calc(var(--r) * .2)) scale(1.05);z-index:10;cursor:grabbing}
-.print.drop{animation:drop .9s var(--spring) both;animation-delay:var(--d,0s)}
-@keyframes drop{0%{opacity:0;transform:translate(var(--x),calc(var(--y) - 180px)) rotate(calc(var(--r) * -3)) scale(1.15)}40%{opacity:1}100%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
-.print.ping{animation:ping .7s var(--spring)}
-@keyframes ping{0%{transform:translate(var(--x),var(--y)) rotate(var(--r))}35%{transform:translate(var(--x),var(--y)) rotate(calc(var(--r) - 5deg)) scale(1.06)}70%{transform:translate(var(--x),var(--y)) rotate(calc(var(--r) + 3deg))}100%{transform:translate(var(--x),var(--y)) rotate(var(--r))}}
-
-.print.note{width:300px;padding:22px 20px;background:var(--yellow);border-color:rgba(20,20,20,.18);font:400 14px/1.5 var(--f-mono)}
-.note b{display:block;font:700 22px/1.1 var(--f-code);margin-bottom:8px}
-
-/* back-to-work button + hint */
-.home{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;transform:translate(-50%,160%);border:2px solid var(--ink);background:var(--red);color:#fff;
-  font:500 14px/1 var(--f-code);padding:13px 18px;box-shadow:4px 4px 0 var(--ink);transition:transform .5s var(--spring)}
-.home.show{transform:translate(-50%,0)}
-.home:active{box-shadow:1px 1px 0 var(--ink);transform:translate(calc(-50% + 3px),3px)}
-.hint{position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;font:400 11px/1.4 var(--f-mono);color:var(--ink-2);background:var(--paper);padding:6px 8px;border:1.5px dashed var(--ink-2)}
-
-/* lightbox: the print, picked up and held close */
-.lb{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:rgba(242,237,227,.86);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-.lb figure{margin:0;max-width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--sheet);padding:16px 16px 12px;border:1px solid rgba(20,20,20,.15);box-shadow:10px 10px 0 var(--sh);animation:pick .6s var(--spring)}
-@keyframes pick{0%{transform:scale(.6) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
-.lb img{display:block;max-width:100%;max-height:calc(100vh - 150px);object-fit:contain;margin:0 auto}
-.lb figcaption{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:10px;font:400 12px/1.3 var(--f-mono);color:var(--ink-2)}
-.lb figcaption b{font:700 16px/1.2 var(--f-code);color:var(--ink)}
-.lb .x{border:2px solid var(--ink);background:var(--sheet);font:500 12px/1 var(--f-code);padding:8px 10px}
-.lb .x:hover{background:var(--red);color:#fff}
-
-/* ============ HOME / ABOUT ============ */
-.about{position:fixed;inset:calc(var(--headh) + env(safe-area-inset-top,0px)) 0 0 0;overflow:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;padding:40px clamp(18px,5vw,80px);
-  background-image:radial-gradient(var(--dot) 1.2px,transparent 1.4px);background-size:28px 28px}
-.on-home .desk,.on-home .hint,.on-home .home{display:none}
-.about-path{margin:0 0 14px;font:400 12px/1 var(--f-mono);color:var(--ink-2);display:inline-block;border:1.5px dashed var(--ink-2);padding:6px 8px}
-.about-hi{margin:0 0 26px;height:clamp(96px,11vw,170px);display:flex;align-items:center;white-space:nowrap;line-height:1;overflow:visible;animation:rise .8s var(--spring) both}
-.about-hi span{display:inline-block;transition:transform .35s var(--spring)}
-.about-hi .ast{color:var(--red)}
-.about-p{margin:0 0 14px;max-width:62ch;font:400 16px/1.6 var(--f-mono);animation:rise .7s var(--spring) both}
-.about-p:nth-of-type(2){animation-delay:.12s}.about-p:nth-of-type(3){animation-delay:.24s}
-@keyframes rise{from{opacity:0;transform:translateY(24px) rotate(1deg)}}
-.cta{margin-top:12px;border:2px solid var(--ink);background:var(--red);color:#fff;font:500 15px/1 var(--f-code);padding:14px 20px;box-shadow:5px 5px 0 var(--ink);transition:transform .15s,box-shadow .15s;animation:rise .7s var(--spring) .35s both}
-.cta:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
-.cta:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
-.about-desk{position:relative;min-height:520px}
-.about .print{--x:0px;--y:0px;cursor:default}
-.about-mascot{position:absolute!important;width:min(520px,92%);left:0;top:0;--r:-5deg;animation:dropIn .9s var(--spring) .2s backwards;transform:rotate(var(--r))}
-.about-spec{position:absolute!important;width:min(330px,76%);left:auto;top:auto;right:0;bottom:0;--r:4deg;padding:20px 20px 16px!important;animation:dropIn .9s var(--spring) .4s backwards;transform:rotate(var(--r))}
-@keyframes dropIn{0%{opacity:0;transform:translateY(-160px) rotate(calc(var(--r) * -3)) scale(1.1)}40%{opacity:1}100%{opacity:1;transform:rotate(var(--r))}}
-.about .print:hover{transform:rotate(calc(var(--r) * .3)) translateY(-4px)}
-.spec-h{margin:0 0 12px;font:500 12px/1 var(--f-code);color:var(--red)}
-.about-spec dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font:400 13px/1.35 var(--f-mono)}
-.about-spec dt{color:var(--ink-2)}
-.about-spec dd{margin:0}
-@media (max-width:900px){
-  .about{grid-template-columns:1fr;align-items:start}
-  .about-desk{min-height:0;display:grid;gap:26px;padding:10px 6px 40px}
-  .about-mascot,.about-spec{position:relative!important;width:100%;left:auto;top:auto;right:auto;bottom:auto}
+/* Static monochrome background art + static monochrome grain STRICTLY BEHIND works (never covers artwork!) */
+.bg-art{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-color:#FFFFFF;
+  background-image:var(--tab-bg,url(assets/xerox/bg_home.webp));
+  background-position:center;background-size:cover;background-repeat:no-repeat;
+  opacity:.42;
+  transition:opacity .25s ease;
+}
+.grain-overlay{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url(assets/xerox/grain.png);
+  background-size:256px 256px;
+  mix-blend-mode:multiply;
+  opacity:.24;
 }
 
-/* ============ PHONE: a plain feed instead of the desk ============ */
+/* REFERENCE-MATCHED ANIMATIONS: focus-echo (Ref 2), vertical trail (Ref 9), dry-brush smear (Ref 11) — ZERO invert, ZERO blur, ZERO clip cuts */
+.lang-flash{animation:echoFocus .26s ease-out}
+@keyframes echoFocus{
+  0%{text-shadow:0 -8px 0 rgba(0,0,0,.22),0 8px 0 rgba(0,0,0,.18),0 -15px 0 rgba(0,0,0,.09)}
+  100%{text-shadow:none}
+}
+@keyframes sheetSmear{
+  0%{opacity:0;transform:translateX(-18px);text-shadow:-14px 0 0 rgba(0,0,0,.18),-26px 0 0 rgba(0,0,0,.08)}
+  100%{opacity:1;transform:none;text-shadow:none}
+}
+.stack.open .sheet{animation:sheetSmear .22s cubic-bezier(.2,.9,.3,1) both}
+.stack.open .sheet:nth-child(2){animation-delay:30ms}
+.stack.open .sheet:nth-child(3){animation-delay:60ms}
+.stack.open .sheet:nth-child(4){animation-delay:90ms}
+.stack.open .sheet:nth-child(5){animation-delay:120ms}
+@keyframes playEcho{
+  0%{box-shadow:0 -8px 0 rgba(0,0,0,.25),0 8px 0 rgba(168,0,18,.25);transform:scale(.92)}
+  100%{box-shadow:3px 3px 0 #000;transform:none}
+}
+.mt-play.punch{animation:playEcho .24s ease-out}
+
+/* Horizontal dry-brush ink smear sweep on tab switch (Ref 11: Я УМЕР ОТ ВАРЕНЬЯ) */
+.page-wipe{
+  position:fixed;inset:0;z-index:92;pointer-events:none;
+  background:
+    repeating-linear-gradient(to bottom,rgba(0,0,0,.92) 0 3px,rgba(0,0,0,.55) 3px 5px,rgba(0,0,0,.85) 5px 9px,rgba(0,0,0,.25) 9px 11px),
+    linear-gradient(to right,transparent 0%,#000 18%,#000 82%,transparent 100%);
+  transform:translateX(-115%);
+  opacity:0;
+}
+.page-wipe.go{animation:dryBrushWipe .34s cubic-bezier(.55,0,.25,1) forwards}
+@keyframes dryBrushWipe{
+  0%{transform:translateX(-115%);opacity:.95}
+  45%{transform:translateX(0%);opacity:.95}
+  100%{transform:translateX(115%);opacity:0}
+}
+
+/* ============ HEADER (CLEAN INTACT FRAME + FOCUS-ECHO TYPOGRAPHY) ============ */
+.head{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:40;height:var(--headh);display:flex;align-items:center;gap:12px;padding:0 18px;background:rgba(255,255,255,.92);border-bottom:2px solid var(--ink)}
+.logo{flex:0 0 auto;height:48px;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;white-space:nowrap}
+.logo-banner{height:38px;width:auto;display:block;transition:transform .16s}
+.logo-smiley{width:36px;height:36px;display:block;transition:transform .16s}
+.logo:hover .logo-banner{filter:drop-shadow(0 -4px 0 rgba(0,0,0,.22)) drop-shadow(0 4px 0 rgba(0,0,0,.16))}
+.logo:hover .logo-smiley{transform:rotate(-12deg) scale(1.08)}
+
+.tabs{display:flex;gap:4px;margin-left:auto;align-items:center;height:100%;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;display:flex;align-items:center;gap:4px;border:0;background:none;padding:9px clamp(7px,.8vw,11px);font:700 clamp(14px,1.25vw,17px)/1 var(--f-serif);letter-spacing:-.02em;text-transform:uppercase;color:var(--ink);white-space:nowrap;transition:text-shadow .16s,color .12s}
+.tab span.lbl{display:inline-block;transform:scaleY(1.8) scaleX(.8);transform-origin:center}
+.tab .i{font:700 9px/1 var(--f-code);color:var(--red);margin-right:2px}
+/* Focus-echo hover (Ref 2) */
+.tab:hover{color:var(--ink);text-shadow:0 -6px 0 rgba(0,0,0,.22),0 6px 0 rgba(0,0,0,.16),0 -11px 0 rgba(0,0,0,.08)}
+.tab[aria-current="true"]{background:var(--ink);color:#fff;text-shadow:none}
+.tab[aria-current="true"] .i{color:var(--red-hi)}
+.tab .chev{display:inline-block;font:700 10px/1 var(--f-code);margin-left:2px}
+.tab[aria-expanded="true"] .chev{transform:rotate(180deg)}
+
+.lang{display:flex;border:2px solid var(--ink);margin-left:8px;background:#fff}
+.lang button{border:0;background:transparent;padding:5px 8px;font:700 11px/1 var(--f-code);transition:background .12s,color .12s}
+.lang button[aria-pressed="true"]{background:var(--red);color:#fff}
+.lang button:hover:not([aria-pressed="true"]){background:var(--ink);color:#fff}
+
+/* Clean Intact Zine Dropdown Menu */
+.stack{position:fixed;z-index:45;top:calc(var(--headh) + env(safe-area-inset-top,0px) - 2px);width:270px;pointer-events:none;border:2px solid var(--ink);border-left:7px solid var(--red);background:#fff;box-shadow:8px 8px 0 #000;opacity:0;transform:translateY(-8px);transition:opacity .16s,transform .16s}
+.stack.open{pointer-events:auto;opacity:1;transform:none}
+.stack .sheet{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1.5px solid var(--ink);background:#fff;padding:12px 14px;font:700 16px/1 var(--f-serif);text-transform:uppercase;text-align:left;transition:background .1s,text-shadow .14s}
+.stack .sheet .s-lbl{display:inline-block;transform:scaleY(1.48) scaleX(.85);transform-origin:left}
+.stack .sheet small{font:400 15px/1 var(--f-script);color:var(--ink-2);text-transform:none}
+.stack .sheet:hover{background:var(--ink);color:#fff;text-shadow:0 -5px 0 rgba(255,255,255,.22),0 5px 0 rgba(255,255,255,.15)}
+.stack .sheet:hover small,.stack .sheet:hover .n{color:var(--red-hi)}
+.stack .sheet .n{font:700 10px/1 var(--f-code);color:var(--red);margin-right:8px}
+.stack-foot{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#000;color:#fff;font:700 10px/1 var(--f-code);letter-spacing:.08em}
+.stack-foot img{height:18px;width:auto;filter:invert(1)}
+
+/* ============ DESK (TRANSPARENT OVER STATIC GRAIN + FULL-SCREEN FINE ART) ============ */
+.desk{position:fixed;inset:calc(var(--headh) + env(safe-area-inset-top,0px)) 0 0 0;z-index:2;overflow:hidden;cursor:grab;touch-action:none;background:transparent}
+.desk.dragging{cursor:grabbing}
+.world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.world.fly{transition:transform .48s cubic-bezier(.7,0,.2,1)}
+
+.cluster-label{position:absolute;display:flex;align-items:center;gap:16px;white-space:nowrap;pointer-events:none;transform:rotate(-1.5deg)}
+.cluster-label b{display:inline-block;font:700 66px/.84 var(--f-serif);letter-spacing:-.04em;text-transform:uppercase;color:var(--red);transform:scaleY(1.95) scaleX(.72);transform-origin:left center;filter:url(#xeroxEdge);text-shadow:0 -7px 0 rgba(168,0,18,.18),0 7px 0 rgba(0,0,0,.14)}
+.cluster-label b i{font-style:normal;color:var(--ink)}
+.cluster-label span{font:400 28px/1 var(--f-script);color:var(--ink)}
+.cluster-label .cl-sm{width:32px;height:32px;opacity:.9}
+
+/* Printouts: INTACT FRAMES (zero clipped info!) + HEAVY B&W DITHER -> FULL COLOR ON HOVER */
+.print{position:absolute;left:0;top:0;padding:10px;background:#FFFFFF;border:2px solid var(--ink);
+  box-shadow:7px 7px 0 #000;cursor:pointer;user-select:none;-webkit-user-drag:none;
+  transform:translate(var(--x),var(--y)) rotate(var(--r));
+  transition:transform .18s cubic-bezier(.2,.9,.3,1),box-shadow .18s,border-color .14s}
+.print .tape,.pre-sheet .tape{display:none!important}
+.print img{display:block;width:100%;height:auto;pointer-events:none;background:var(--paper-2)}
+.print img[src$=".png"],.print.eden-card .eden-sil{background:transparent!important}
+
+/* BRUTAL 1-BIT UNREADABLE B&W DITHER OUTSIDE HOVER (grain never covers color works!) */
+.print:not(.note):not(.about-spec) img:not(.spec-sm):not(.eden-sil),
+.print:not(.note) video,
+.print:not(.note) .vit3d-canvas{
+  filter:grayscale(1) contrast(3.6) brightness(.92);
+  transition:filter .16s ease-out;
+}
+.print:not(.note):not(.about-spec):not(:has(.mt))::before{
+  content:"";position:absolute;inset:10px;z-index:3;pointer-events:none;
+  background:url(assets/xerox/bayer.png) repeat;
+  background-size:8px 8px;
+  image-rendering:pixelated;
+  mix-blend-mode:hard-light;
+  opacity:.74;
+  transition:opacity .14s ease-out;
+}
+.print:not(.note):not(.about-spec):hover::before{opacity:0}
+.print:not(.note):hover img,
+.print:not(.note):hover video,
+.print:not(.note):hover .vit3d-canvas{
+  filter:none!important;
+}
+.about-mascot::before{inset:0!important}
+
+.print figcaption{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font:400 11px/1.2 var(--f-mono);color:var(--ink-2)}
+.print figcaption b{font:700 13px/1.2 var(--f-serif);color:var(--ink);text-transform:uppercase;letter-spacing:.03em}
+
+/* Focus-echo lift on hover + ruler scale */
+.print:hover{
+  transform:translate(var(--x),var(--y)) rotate(calc(var(--r) * .25)) translateY(-5px) scale(1.018);
+  border-color:var(--red-hi);
+  box-shadow:0 -6px 0 rgba(0,0,0,.12),10px 10px 0 var(--red);
+  z-index:6;
+}
+.print.held{border-color:var(--red-hi);box-shadow:14px 14px 0 #000;transform:translate(var(--x),var(--y)) rotate(0deg) scale(1.035);z-index:10;cursor:grabbing}
+.print.drop{animation:printEchoDrop .28s cubic-bezier(.2,.9,.3,1) both;animation-delay:var(--d,0s)}
+@keyframes printEchoDrop{0%{opacity:0;transform:translate(var(--x),calc(var(--y) - 28px)) rotate(var(--r));box-shadow:0 -16px 0 rgba(0,0,0,.18),0 -30px 0 rgba(0,0,0,.08)}100%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r));box-shadow:7px 7px 0 #000}}
+.print:hover::after,.print.held::after{
+  content:"20     10      0     10";
+  position:absolute;left:0;right:0;bottom:-26px;height:18px;padding-top:10px;
+  font:700 9px/1 var(--f-code);letter-spacing:.12em;color:var(--ink);text-align:center;
+  background:repeating-linear-gradient(to right,#000 0 1.5px,transparent 1.5px 7px) top/100% 8px no-repeat;
+  pointer-events:none;
+}
+.print.held{border-color:var(--red-hi);box-shadow:14px 14px 0 #000;transform:translate(var(--x),var(--y)) rotate(0deg) scale(1.035);z-index:10;cursor:grabbing}
+.print.drop{animation:drop .28s cubic-bezier(.2,.9,.3,1) both;animation-delay:var(--d,0s)}
+@keyframes drop{0%{opacity:0;transform:translate(var(--x),calc(var(--y) - 36px)) rotate(calc(var(--r) * -1.2))}100%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.print.ping{animation:ping .35s steps(3)}
+@keyframes ping{0%,100%{box-shadow:10px 10px 0 var(--red)}50%{box-shadow:12px 12px 0 #000}}
+
+/* Notes: flat EDENMATE blood crimson or stark black */
+.print.note{width:300px;padding:20px 18px;background:var(--red);color:#fff;border:2px solid var(--ink);font:400 13px/1.5 var(--f-mono)}
+.note b{display:block;font:700 28px/.95 var(--f-serif);text-transform:uppercase;margin-bottom:10px;color:#fff;transform:scaleY(1.45);transform-origin:left}
+
+/* back-to-work button + hint */
+.home{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;transform:translate(-50%,160%);border:2px solid var(--ink);background:var(--ink);color:#fff;
+  font:700 13px/1 var(--f-code);text-transform:uppercase;padding:12px 18px;box-shadow:5px 5px 0 var(--red);transition:transform .2s cubic-bezier(.2,.9,.3,1)}
+.home.show{transform:translate(-50%,0)}
+.home:hover{background:var(--red);box-shadow:5px 5px 0 var(--ink)}
+.hint{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;font:400 17px/1.2 var(--f-script);color:var(--ink);background:rgba(255,255,255,.92);padding:5px 12px;border:1.5px solid var(--ink);box-shadow:3px 3px 0 #000}
+
+/* lightbox: intact frame, focus-echo open/close & horizontal smear slide (Ref 2 & Ref 11) */
+.lb{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:rgba(255,255,255,.92)}
+.lb figure{margin:0;max-width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;background:#fff;padding:14px 14px 12px;border:2.5px solid var(--ink);box-shadow:12px 12px 0 #000;animation:lbFocusOpen .24s cubic-bezier(.2,.9,.3,1)}
+.lb.closing figure{animation:lbFocusClose .18s ease-in forwards}
+@keyframes lbFocusOpen{0%{opacity:0;transform:translateY(14px) scale(.97);box-shadow:0 -18px 0 rgba(0,0,0,.18),0 18px 0 rgba(0,0,0,.14)}100%{opacity:1;transform:none;box-shadow:12px 12px 0 #000}}
+@keyframes lbFocusClose{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px) scale(.97);box-shadow:0 16px 0 rgba(0,0,0,.15)}}
+@keyframes lbNext{0%{opacity:0;transform:translateX(42px);filter:drop-shadow(-18px 0 0 rgba(0,0,0,.22))}100%{opacity:1;transform:none;filter:none}}
+@keyframes lbPrev{0%{opacity:0;transform:translateX(-42px);filter:drop-shadow(18px 0 0 rgba(0,0,0,.22))}100%{opacity:1;transform:none;filter:none}}
+#lbMedia.slide-next{animation:lbNext .22s cubic-bezier(.2,.9,.3,1)}
+#lbMedia.slide-prev{animation:lbPrev .22s cubic-bezier(.2,.9,.3,1)}
+.vit3d-lb-box{width:min(760px,84vw);height:min(620px,72vh);background:radial-gradient(circle at 50% 45%,#ffffff 0%,#e4e4e0 100%);border:2px solid var(--ink);cursor:grab}
+.vit3d-lb-box:active{cursor:grabbing}
+.vit3d-lb-canvas{display:block;width:100%;height:100%}
+.lb img{display:block;max-width:100%;max-height:calc(100vh - 150px);object-fit:contain;margin:0 auto}
+.lb figcaption{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:10px;font:400 12px/1.3 var(--f-mono);color:var(--ink-2)}
+.lb figcaption b{font:700 20px/1 var(--f-serif);text-transform:uppercase;color:var(--ink)}
+.lb-sm{width:22px;height:22px;vertical-align:middle;margin-right:8px}
+.lb .x{border:2px solid var(--ink);background:#fff;font:700 12px/1 var(--f-code);padding:7px 11px;transition:none}
+.lb .x:hover{background:var(--red);color:#fff;border-color:var(--ink)}
+
+/* ============ HOME / ABOUT (TRANSPARENT OVER STATIC GRAIN + FINE-ART ETCHING) ============ */
+.about{position:fixed;inset:calc(var(--headh) + env(safe-area-inset-top,0px)) 0 0 0;z-index:2;overflow:auto;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:40px;align-items:center;padding:30px clamp(18px,5vw,76px);background:transparent}
+.on-home .desk,.on-home .hint,.on-home .home{display:none}
+.about-script{margin:0 0 6px;font:400 28px/1 var(--f-script);color:var(--ink)}
+.about-hi{margin:10px 0 24px;display:inline-block;font:700 clamp(54px,6.4vw,96px)/.82 var(--f-serif);letter-spacing:-.04em;text-transform:uppercase;color:var(--ink);transform:scaleY(1.75) scaleX(.76);transform-origin:left center;filter:url(#xeroxEdge);text-shadow:0 -7px 0 rgba(0,0,0,.14),0 7px 0 rgba(0,0,0,.11)}
+.about-hi span{color:var(--red);text-shadow:0 -7px 0 rgba(168,0,18,.18),0 7px 0 rgba(168,0,18,.12)}
+.about-brand-row{display:flex;align-items:center;gap:14px;margin:0 0 20px}
+.about-swag-px{height:28px;width:auto;image-rendering:pixelated}
+.about-smiley-mini{width:32px;height:32px}
+.about-p{margin:0 0 13px;max-width:56ch;font:400 14.5px/1.6 var(--f-mono);color:var(--ink);background:rgba(255,255,255,.88);padding:8px 12px;border-left:4px solid var(--ink)}
+.about-p:nth-of-type(3){border-left-color:var(--red)}
+.about-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+.cta{border:2.5px solid var(--ink);background:var(--ink);color:#fff;font:700 14px/1 var(--f-code);text-transform:uppercase;padding:14px 24px;box-shadow:6px 6px 0 var(--red);transition:transform .14s,box-shadow .14s,background .12s}
+.cta:hover{background:var(--red);color:#fff;box-shadow:0 -6px 0 rgba(0,0,0,.16),6px 6px 0 var(--ink);transform:translate(-2px,-2px)}
+.slogan-bar{background:var(--red);color:#fff;padding:9px 16px;font:700 18px/1 var(--f-serif);letter-spacing:.02em;text-transform:uppercase;box-shadow:4px 4px 0 #000}
+
+/* 3D Vitiligo Card + Spec */
+.about-desk{position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:16px}
+.about .print{--x:0px;--y:0px;cursor:default}
+.about-mascot{position:relative!important;width:min(370px,90%);--r:-1.2deg;transform:rotate(var(--r));padding:0!important;border:3px solid var(--ink);box-shadow:10px 10px 0 #000;background:radial-gradient(circle at 50% 45%,#ffffff 0%,#e5e5e1 100%);cursor:grab}
+.about-mascot:hover{transform:rotate(0deg) translateY(-4px);border-color:var(--red-hi);box-shadow:12px 12px 0 var(--red)}
+.vit-3d{position:relative;width:100%;height:440px;overflow:hidden}
+.vit3d-canvas{display:block;width:100%;height:100%}
+.vit-spin-hint{position:absolute;right:10px;bottom:8px;z-index:3;font:400 15px/1 var(--f-script);color:var(--ink-2);pointer-events:none}
+.about-mascot .vit-tag{position:absolute;top:18px;left:-24px;z-index:4;background:var(--red);color:#fff;padding:6px 14px;font:400 22px/1 var(--f-script);box-shadow:4px 4px 0 #000}
+.about-spec{position:relative!important;align-self:flex-start;width:min(340px,100%);margin-top:-38px;z-index:6;--r:1deg;transform:rotate(var(--r));padding:16px 18px 14px!important}
+.about-spec:hover{transform:rotate(0deg);box-shadow:8px 8px 0 #000;border-color:#000}
+.about-spec:hover::after{display:none}
+.spec-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.spec-h{margin:0;font:700 12px/1 var(--f-code);color:var(--red);text-transform:uppercase}
+.spec-top .spec-sm{width:26px!important;height:26px!important;flex:0 0 auto;background:transparent!important}
+.about-spec dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font:400 13px/1.35 var(--f-mono)}
+.about-spec dt{color:var(--ink-2)}
+.about-spec dd{margin:0;color:var(--ink)}
+
+/* 3D Vitiligo inside Characters tab */
+.char-vit3d{width:100%;height:320px;background:radial-gradient(circle at 50% 45%,#ffffff 0%,#e4e4e0 100%);border-bottom:2px solid var(--ink)}
+
+@media (max-width:920px){
+  .about{grid-template-columns:1fr;align-items:start}
+  .about-desk{align-items:stretch;padding:10px 4px 40px}
+  .about-mascot,.about-spec{width:100%;margin-top:0}
+  .about-mascot .vit-tag{left:8px;top:12px}
+}
+
+/* ============ PHONE: plain feed ============ */
 .feed{display:none}
 @media (max-width:720px){
-  :root{--headh:112px}
+  :root{--headh:106px}
   body{overflow:auto}
-  .head{flex-wrap:wrap;height:auto;min-height:var(--headh);padding:10px 16px 0;gap:6px 12px;align-content:flex-start}
-  .logo{width:170px;height:42px}
-  .logo-meta{display:none}
+  .head{flex-wrap:wrap;height:auto;min-height:var(--headh);padding:10px 14px 0;gap:6px 10px;align-content:flex-start}
+  .logo-banner{height:24px}
+  .logo-smiley{width:26px;height:26px}
   .lang{margin-left:auto}
-  .tabs{order:3;flex:0 0 calc(100% + 32px);margin:0 -16px;height:44px;overflow-x:auto;scrollbar-width:none;border-top:1.5px solid var(--ink);padding-inline:8px}
+  .tabs{order:3;flex:0 0 calc(100% + 28px);margin:0 -14px;height:42px;overflow-x:auto;scrollbar-width:none;border-top:2px solid var(--ink);padding-inline:8px}
   .tabs::-webkit-scrollbar{display:none}
   .tab{white-space:nowrap}
-  .desk,.hint,.home{display:none}
-  .feed{display:block;padding:calc(var(--headh) + 24px) 16px calc(40px + env(safe-area-inset-bottom,0px))}
+  .desk,.hint,.home,.sigil-ink{display:none}
+  .feed{display:block;padding:calc(var(--headh) + 22px) 16px calc(40px + env(safe-area-inset-bottom,0px));background:transparent;position:relative;z-index:2}
   .feed section{margin-bottom:34px}
-  .feed h2{position:sticky;top:calc(var(--headh) + 8px);z-index:3;display:inline-block;margin:0 0 14px;background:var(--paper);font:700 28px/1 var(--f-code);letter-spacing:-.5px;padding:4px 6px 4px 0}
-  .feed h2 i{font-style:normal;color:var(--red)}
-  .feed .print{position:relative;display:block;margin:0 0 22px;transform:rotate(var(--r));transition:transform .5s var(--spring)}
-  .feed .print:nth-child(odd){margin-right:8px}
-  .feed .print:nth-child(even){margin-left:8px}
-  .feed .print.in{animation:none}
+  .feed h2{position:sticky;top:calc(var(--headh) + 6px);z-index:3;display:inline-block;margin:0 0 14px;background:var(--paper);font:700 32px/1 var(--f-serif);text-transform:uppercase;color:var(--red);padding:4px 8px 4px 0}
+  .feed h2 i{font-style:normal;color:var(--ink)}
+  .feed .print{position:relative;display:block;margin:0 0 22px;transform:none}
+  .feed .print:hover{transform:none;box-shadow:7px 7px 0 #000}
+  .feed .print:hover::after{display:none}
   .stack{width:calc(100% - 32px);left:16px!important}
 }
 
-/* ============ PRELOADER: every asset is pulled in before the desk opens ============ */
-.pre{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:var(--paper);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.4px);background-size:28px 28px;-webkit-user-select:none;user-select:none;touch-action:none;transition:transform .8s cubic-bezier(.7,0,.2,1) .35s}
-.pre.done{transform:translateY(-105%)}
-.pre-in{width:min(560px,100%);display:flex;flex-direction:column;align-items:center;gap:26px}
-.pre-mark{height:clamp(80px,14vw,150px);display:flex;align-items:center;white-space:nowrap;line-height:1}
-.pre-mark span{display:inline-block;transition:transform .35s var(--spring)}
-.pre-mark .ast{color:var(--red)}
-.pre-sheet{position:relative;width:100%;padding:22px 22px 18px;background:var(--sheet);border:1px solid rgba(20,20,20,.12);box-shadow:6px 6px 0 var(--sh);transform:rotate(-1.5deg);animation:dropIn .9s var(--spring) backwards;--r:-1.5deg}
-.pre.done .pre-sheet{transition:transform .5s var(--spring);transform:rotate(4deg) scale(1.03)}
-.pre-top{display:flex;justify-content:space-between;margin-bottom:12px;font:500 12px/1 var(--f-code);color:var(--ink-2)}
-.pre-bar{position:relative;height:30px;border:2px solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 var(--ink);overflow:hidden}
-.pre-bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--red) repeating-linear-gradient(-45deg,transparent 0 10px,rgba(255,214,10,.9) 10px 20px);background-size:28.28px 100%;border-right:2px solid var(--ink);transition:width .25s linear;animation:stripes .6s linear infinite}
-@keyframes stripes{to{background-position:28.28px 0}}
-.pre-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
-.pre-row b{font:700 44px/1 var(--f-code);letter-spacing:-1px}
-.pre-row span{font:400 13px/1 var(--f-mono);color:var(--ink-2)}
-.pre-file{margin:10px 0 0;height:1.4em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 12px/1.4 var(--f-mono);color:var(--ink-2)}
-.pre-file.ok{color:var(--red);font-family:var(--f-code);font-weight:700}
+/* ============ PRELOADER: XEROX SCAN-BAR ROLL ============ */
+.pre{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:#FFFFFF url(assets/xerox/art_home.jpg) center/cover no-repeat;-webkit-user-select:none;user-select:none;touch-action:none;transition:transform .42s cubic-bezier(.75,0,.2,1) .12s}
+.pre.invert{filter:invert(1)}
+.pre.done{transform:translateY(-102%)}
+.pre-scan-wrap{position:relative;width:min(520px,92vw);padding:34px 24px;border:2.5px solid var(--ink);background:#fff;box-shadow:10px 10px 0 #000;overflow:hidden}
+.pre-reveal{display:flex;flex-direction:column;align-items:center;gap:18px;clip-path:inset(0 0 calc(100% - var(--p,0%)) 0)}
+.pre-banner{width:min(400px,100%);height:auto;display:block}
+.pre-smiley{width:84px;height:84px;display:block}
+.pre-slogan{font:700 22px/1 var(--f-serif);letter-spacing:.02em;color:var(--red);text-transform:uppercase;transform:scaleY(1.4)}
+.pre-scanbar{position:absolute;left:0;right:0;top:var(--p,0%);height:10px;background:linear-gradient(to bottom,#000 0 4px,var(--red-hi) 4px 10px);pointer-events:none}
+.pre-foot{display:flex;justify-content:space-between;margin-top:14px;font:700 11px/1 var(--f-code);color:var(--ink-2);text-transform:uppercase}
 body.loading{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}
@@ -196,71 +319,88 @@ body.loading{overflow:hidden}
 
 /* ============ PER-TAB PIECES ============ */
 .print .cap{margin-top:9px;font:400 12px/1.4 var(--f-mono);color:var(--ink-2)}
-.print .cap b{display:block;font:700 15px/1.2 var(--f-code);color:var(--ink);margin-bottom:3px}
+.print .cap b{display:block;font:700 17px/1.1 var(--f-serif);color:var(--ink);margin-bottom:4px;text-transform:uppercase;letter-spacing:.02em}
 .print .cap b i{font-style:normal;color:var(--red)}
-.print .cap .sale{display:block;width:max-content;max-width:100%;margin-top:7px;background:var(--red);color:#fff;font:500 11px/1.3 var(--f-code);padding:4px 7px}
-.print.note a,.print.note .big{display:block;font:700 22px/1.1 var(--f-code);margin-bottom:8px;color:var(--ink);text-decoration:none}
-.print.note .go{display:inline-block;margin-top:10px;border:2px solid var(--ink);background:var(--sheet);padding:7px 10px;font:500 12px/1 var(--f-code)}
-.print.note:hover .go{background:var(--ink);color:var(--yellow)}
+.print .cap .sale{display:block;width:max-content;max-width:100%;margin-top:7px;background:var(--red);color:#fff;font:700 11px/1.3 var(--f-code);padding:4px 7px}
+.print.note a,.print.note .big{display:block;font:700 28px/.95 var(--f-serif);letter-spacing:-.02em;text-transform:uppercase;margin-bottom:10px;color:#fff;text-decoration:none;transform:scaleY(1.45);transform-origin:left}
+.print.note .go{display:inline-block;margin-top:12px;border:2px solid #000;background:#000;color:#fff;padding:7px 12px;font:700 12px/1 var(--f-code);text-transform:uppercase}
+.print.note:hover .go{background:#fff;color:#000}
 .print.red{background:var(--red);color:#fff;border-color:var(--ink)}
-.print.red .big,.print.red .go{color:#fff}
-.print.red .go{background:transparent;border-color:#fff}
-.print.red:hover .go{background:#fff;color:var(--red)}
-.print.ink{background:var(--ink);color:var(--paper)}
-.print.ink .big{color:var(--paper)}
-.print.ink .go{background:transparent;border-color:var(--paper);color:var(--paper)}
-.print.ink:hover .go{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
-.print.extra{padding:8px}
-.print .badge{position:absolute;right:-8px;top:-8px;z-index:2;background:var(--red);color:#fff;font:700 11px/1 var(--f-code);padding:5px 7px;border:2px solid var(--ink);transform:rotate(6deg)}
+.print.ink{background:var(--ink);color:#fff}
+.print.ink .big{color:#fff}
+.print.ink .go{background:var(--red);border-color:var(--red);color:#fff}
+.print.ink:hover .go{background:#fff;color:#000;border-color:#fff}
+.print.white-note{background:#fff;color:var(--ink)}
+.print.white-note .big{color:var(--ink)}
+.print.white-note .go{background:var(--ink);color:#fff}
+.print.white-note:hover .go{background:var(--red);border-color:var(--red);color:#fff}
+.print.eden-card{width:460px;min-height:280px;position:relative;overflow:hidden;padding:24px 22px}
+.print.eden-card .eden-sil{position:absolute;right:8px;bottom:-10px;height:255px;width:auto;pointer-events:none;opacity:.95}
+.print.eden-card .eden-txt{position:relative;z-index:2;max-width:230px}
+.print.extra{padding:7px}
+.print .badge{position:absolute;right:-8px;top:-8px;z-index:2;background:var(--red);color:#fff;font:700 11px/1 var(--f-code);padding:5px 7px;border:2px solid var(--ink)}
 
 /* screen printouts (video) */
-.scr{position:relative;background:var(--ink);padding:22px 8px 30px;border-radius:4px}
-.scr::before{content:"";position:absolute;left:9px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:10px 0 0 var(--yellow),20px 0 0 #6d6a63}
-.scr::after{content:"▶ 00:00";position:absolute;left:10px;bottom:9px;font:500 10px/1 var(--f-code);color:var(--paper);letter-spacing:.06em}
-.scr .bar{position:absolute;left:62px;right:10px;bottom:12px;height:4px;background:#3a3834}
-.scr .bar i{display:block;height:100%;width:0;background:var(--red)}
+.scr{position:relative;background:#000;padding:20px 7px 26px}
+.scr::before{content:"REC";position:absolute;left:9px;top:6px;font:700 9px/1 var(--f-code);color:#fff;letter-spacing:.1em}
+.scr::after{content:"▶ 00:00";position:absolute;left:9px;bottom:7px;font:700 10px/1 var(--f-code);color:#fff;letter-spacing:.06em}
+.scr .bar{position:absolute;left:60px;right:9px;bottom:10px;height:3px;background:#333}
+.scr .bar i{display:block;height:100%;width:0;background:var(--red-hi)}
 .scr .vid{position:relative}
 .scr img,.scr video{display:block;width:100%;height:auto;background:#000}
-.scr video{position:absolute;inset:0;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+.scr video{position:absolute;inset:0;height:100%;object-fit:cover;opacity:0;transition:none}
 .scr.live video{opacity:1}
-.scr .rec{position:absolute;right:10px;top:6px;font:500 10px/1 var(--f-code);color:var(--red);opacity:0}
-.scr.live .rec{opacity:1;animation:blink 1s steps(2) infinite}
-@keyframes blink{50%{opacity:.2}}
+.scr .rec{position:absolute;right:9px;top:6px;font:700 10px/1 var(--f-code);color:var(--red-hi);opacity:0}
+.scr.live .rec{opacity:1;animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
 
-
-/* music: a demo card — play square, title, a waveform that fills red while the excerpt plays */
-.mt-top{display:flex;justify-content:space-between;margin-bottom:10px;font:500 11px/1 var(--f-code);color:var(--ink-2)}
+/* music cards */
+.mt-top{display:flex;justify-content:space-between;margin-bottom:10px;font:700 10px/1 var(--f-code);color:var(--ink-2);text-transform:uppercase}
 .mt-main{display:flex;gap:12px;align-items:center}
-.mt-play{flex:0 0 auto;width:54px;height:54px;border:2px solid var(--ink);background:var(--yellow);color:var(--ink);box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;transition:transform .15s,box-shadow .15s,background .15s,color .15s}
-.mt-play::before{content:"";width:0;height:0;border-left:16px solid currentColor;border-block:10px solid transparent;margin-left:5px}
-.print:hover .mt-play{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
-.mt.on .mt-play{background:var(--red);color:#fff}
-.mt.on .mt-play::before{width:6px;height:18px;border:0;margin:0;background:currentColor;box-shadow:12px 0 0 currentColor;transform:translateX(-6px)}
-.mt-name b{display:block;font:700 18px/1.15 var(--f-code)}
+.mt-play{flex:0 0 auto;width:52px;height:52px;border:2px solid var(--ink);background:var(--red);color:#fff;box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;transition:none}
+.mt-play::before{content:"";width:0;height:0;border-left:15px solid currentColor;border-block:9px solid transparent;margin-left:4px}
+.print:hover .mt-play{background:#000;color:#fff}
+.mt.on .mt-play{background:#000;color:#fff}
+.mt.on .mt-play::before{width:5px;height:16px;border:0;margin:0;background:currentColor;box-shadow:10px 0 0 currentColor;transform:translateX(-5px)}
+.mt-name b{display:block;font:700 22px/1 var(--f-serif);text-transform:uppercase}
 .mt-name b i{font-style:normal;color:var(--red)}
-.mt-name span{display:block;margin-top:4px;font:400 12px/1.3 var(--f-mono);color:var(--ink-2)}
-.wave{display:flex;align-items:center;gap:2px;height:46px;margin-top:14px;border-block:1.5px dashed rgba(20,20,20,.25)}
-.wave i{flex:1;min-width:2px;background:var(--ink);opacity:.8;border-radius:1px}
-.wave i.on{background:var(--red);opacity:1}
-.mt-tags{margin-top:9px;font:400 11px/1.3 var(--f-mono);color:var(--ink-2)}
-.print:has(.mt.on){box-shadow:9px 9px 0 var(--sh)}
+.mt-name span{display:block;margin-top:3px;font:400 17px/1.1 var(--f-script);color:var(--ink-2)}
+.wave{display:flex;align-items:center;gap:2px;height:44px;margin-top:12px;border-block:1.5px solid var(--ink)}
+.wave i{flex:1;min-width:2px;background:var(--ink);opacity:.85}
+.wave i.on{background:var(--red-hi);opacity:1}
+.mt-tags{margin-top:8px;font:400 11px/1.3 var(--f-mono);color:var(--ink-2)}
+.print:has(.mt.on){outline:3px solid var(--red-hi);outline-offset:5px}
 
-.toast{position:fixed;left:50%;top:calc(var(--headh) + 18px);z-index:70;transform:translate(-50%,-30px) rotate(-2deg);opacity:0;pointer-events:none;background:var(--yellow);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 14px;font:700 14px/1 var(--f-code);transition:transform .45s var(--spring),opacity .2s}
-.toast.show{opacity:1;transform:translate(-50%,0) rotate(-2deg)}
+.toast{position:fixed;left:50%;top:calc(var(--headh) + 18px);z-index:70;transform:translate(-50%,-24px) scale(.9);opacity:0;pointer-events:none;background:var(--ink);color:#fff;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--red);padding:10px 16px;font:700 13px/1 var(--f-code);text-transform:uppercase}
+.toast.show{opacity:1;animation:toastSlam .24s cubic-bezier(.2,1.2,.3,1) forwards}
+@keyframes toastSlam{0%{opacity:0;transform:translate(-50%,-16px) scale(1.25) rotate(-4deg)}100%{opacity:1;transform:translate(-50%,0) scale(1) rotate(-1deg)}}
 
 .lb .nav{display:flex;gap:6px}
 .lb video{display:block;max-width:100%;max-height:calc(100vh - 150px);margin:0 auto;background:#000}
 
 @media (max-width:720px){
-  .feed .print.note{width:auto;margin-inline:8px}
+  .feed .print.note,.feed .print.eden-card{width:auto;margin-inline:4px}
 }
 </style>
 </head>
 <body>
 
+<!-- Static fine-art Xerox background + static monochrome grain STRICTLY BEHIND all works -->
+<div class="bg-art" id="bgArt" aria-hidden="true"></div>
+<div class="grain-overlay" aria-hidden="true"></div>
+<div class="page-wipe" id="pageWipe" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="xeroxEdge">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
 
 <header class="head">
-  <button class="logo" id="logo" type="button" aria-label="LAMEX"></button>
+  <button class="logo" id="logo" type="button" aria-label="LAMEX SWAHG">
+    <img class="logo-banner" src="assets/xerox/lx_swahg_banner.png" alt="LAMEX SWAHG">
+    <img class="logo-smiley" src="assets/xerox/lx_smiley.gif" alt="">
+  </button>
   <nav class="tabs" id="tabs" aria-label="Разделы"></nav>
   <div class="lang" role="group" aria-label="Язык">
     <button type="button" data-lang="ru" aria-pressed="true">RU</button>
@@ -282,20 +422,23 @@ body.loading{overflow:hidden}
 <div class="toast" id="toast" role="status"></div>
 
 <div class="pre" id="pre" role="progressbar" aria-label="Загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-  <div class="pre-in">
-    <div class="pre-mark" id="preMark" aria-hidden="true"></div>
-    <div class="pre-sheet">
-      <span class="tape" aria-hidden="true"></span>
-      <div class="pre-top"><span>~/lamex/assets</span><span id="preCount">000/000</span></div>
-      <div class="pre-bar"><i id="preFill"></i></div>
-      <div class="pre-row"><b id="prePct">0%</b><span id="preMb">0.0 / 0.0 MB</span></div>
-      <p class="pre-file" id="preFile">&gt; готовлю стол…</p>
+  <div class="pre-scan-wrap" id="preWrap">
+    <div class="pre-reveal" id="preReveal">
+      <img class="pre-banner" src="assets/xerox/lx_swahg_banner.png" alt="LAMEX SWAHG">
+      <img class="pre-smiley" src="assets/xerox/lx_smiley.gif" alt="">
+      <div class="pre-slogan">ДАЖЕ В КРИЗИС ЕСТЬ СВЭГ</div>
+    </div>
+    <div class="pre-scanbar" id="preBar"></div>
+    <div class="pre-foot">
+      <span id="preFile">xerox scan…</span>
+      <span id="prePct">0%</span>
     </div>
   </div>
 </div>
 
-<div class="lb" id="lb" hidden><figure><div id="lbMedia"></div><figcaption><span><b id="lbName"></b> <span id="lbSub"></span></span><span class="nav"><button class="x" type="button" id="lbPrev" aria-label="Назад">←</button><button class="x" type="button" id="lbNext" aria-label="Вперёд">→</button><button class="x" type="button" id="lbX">закрыть ✕</button></span></figcaption></figure></div>
+<div class="lb" id="lb" hidden><figure><div id="lbMedia"></div><figcaption><span><img class="lb-sm" src="assets/xerox/lx_smiley.png" alt=""><b id="lbName"></b> <span id="lbSub"></span></span><span class="nav"><button class="x" type="button" id="lbPrev" aria-label="Назад">←</button><button class="x" type="button" id="lbNext" aria-label="Вперёд">→</button><button class="x" type="button" id="lbX">закрыть ✕</button></span></figcaption></figure></div>
 
+<script type="module" src="vitiligo3d.js"></script>
 <script>
 (() => {
 const $ = s => document.querySelector(s);
@@ -346,7 +489,12 @@ const VIDEOS = [
 ];
 const RANDOM = { ru:'Персонаж, созданный по случайной идее в порыве вдохновения.', en:'A character created from a random idea in a burst of inspiration.' };
 const CHARS = [
-  { name:'true lamex', f:'true-lamex', w:1680, h:945, ru:'Основной персонаж, выступающий моим маскотом для творческих направлений в соц. сетях.', en:'My main character, acting as my mascot for creative work across social media.',
+  { name:'Vitiligo', customSrc:'assets/xerox/vitiligo_photo.webp', w:800, h:1200,
+    ru:'Текущий основной маскот. В реальном мире помогает скрываться пришельцам.',
+    en:'Current main mascot. Helps aliens stay hidden in the real world.' },
+  { name:'true lamex', f:'true-lamex', w:1680, h:945,
+    ru:'Прошлый маскот для творческих направлений в соц. сетях.',
+    en:'Previous mascot for creative work across social media.',
     extra:[['lamex-chrome-banner',1680,672],['lamex-chrome',1680,1680],['lamex-l',1260,1680],['lamex-teeth',1254,1254]] },
   { name:'Ashigawa', f:'ashigawa', w:1498, h:1050, ...RANDOM },
   { name:'Ashwood', f:'ashwood', w:1498, h:1050, ...RANDOM },
@@ -384,6 +532,7 @@ function mtPaint(i){
 }
 function stopAudio(){ au.pause(); cancelAnimationFrame(rafA); if(curT >= 0) mtReset(curT); curT = -1; }
 function toggleTrack(i){
+  mCards(i).forEach(c => { const b = c.querySelector('.mt-play'); if(b){ b.classList.remove('punch'); void b.offsetWidth; b.classList.add('punch'); } });
   if(curT === i && !au.paused){ au.pause(); cancelAnimationFrame(rafA); mCards(i).forEach(c => c.classList.remove('on')); return; }
   if(curT !== i){ stopAudio(); curT = i; au.src = U('assets/music/' + MUSIC[i].f + '.mp3'); }
   mCards(i).forEach(c => c.classList.add('on'));
@@ -393,57 +542,31 @@ function toggleTrack(i){
 }
 au.addEventListener('ended', () => { cancelAnimationFrame(rafA); const i = curT; curT = -1; if(i >= 0) mtReset(i); });
 
-/* ---------------- the shape-shifting wordmark ---------------- */
-const FONTS = [
-  ['Fira Code',"'Fira Code',monospace",700,40,'normal'],
-  ['Press Start 2P',"'Press Start 2P',monospace",400,25,'normal'],
-  ['Rubik Mono One',"'Rubik Mono One',sans-serif",400,34,'normal'],
-  ['Playfair Display',"'Playfair Display',serif",900,46,'italic'],
-  ['Monoton',"'Monoton',sans-serif",400,40,'normal'],
-  ['Bungee Shade',"'Bungee Shade',sans-serif",400,36,'normal']
-];
+/* ---------------- brand logo home trigger ---------------- */
 const logo = $('#logo');
-let fi = 0; const GL = '#%@&*01<>/_';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const marks = [];
-function styleMark(m, k){
-  const f = FONTS[k]; m.el.style.fontFamily = f[1]; m.el.style.fontWeight = f[2]; m.el.style.fontStyle = f[4];
-  m.el.style.fontSize = m.big ? `min(${(f[3]*3.4).toFixed(0)}px, ${(f[3]*.27).toFixed(2)}vw)` : f[3] + 'px';
-}
-function addMark(el, big){
-  el.innerHTML = 'LAMEX'.split('').map(c => `<span>${c}</span>`).join('') + '<span class="ast">*</span>';
-  const m = { el, big }; marks.push(m); styleMark(m, fi); return m;
-}
-addMark(logo, false);
-function nextFont(){
-  fi = (fi + 1) % FONTS.length;
-  marks.forEach(m => {
-    if(!m.el.isConnected) return;
-    [...m.el.children].slice(0,5).forEach((s, j) => setTimeout(() => {
-      s.style.transform = `translateY(-30%) scaleY(1.3) rotate(${j % 2 ? 9 : -9}deg)`;
-      s.textContent = GL[(Math.random()*GL.length)|0];
-      setTimeout(() => { s.textContent = 'LAMEX'[j]; s.style.transform = 'none'; }, 140);
-    }, j*45));
-  });
-  setTimeout(() => marks.forEach(m => { if(m.el.isConnected) styleMark(m, fi); }), 120);
-}
-if(!reduced) setInterval(nextFont, 2000);
 logo.addEventListener('click', () => { closeStack(); go('home'); });
 
-/* ---------------- tabs + sheet stack ---------------- */
+/* ---------------- tabs + zine dropdown + shutter transition ---------------- */
 let tab = 'home';
-const tabsEl = $('#tabs'), stack = $('#stack');
+const tabsEl = $('#tabs'), stack = $('#stack'), wipeEl = $('#pageWipe');
 function renderTabs(){
-  tabsEl.innerHTML = TABS.map((t, i) => `<button type="button" class="tab" data-tab="${t.id}" aria-current="${t.id===tab}" ${t.sub ? 'aria-expanded="false"' : ''}><span class="i">0${i}</span>${t[lang]}${t.sub ? ' <span class="chev" aria-hidden="true">▾</span>' : ''}</button>`).join('');
+  tabsEl.innerHTML = TABS.map((t, i) => `<button type="button" class="tab" data-tab="${t.id}" aria-current="${t.id===tab}" ${t.sub ? 'aria-expanded="false"' : ''}><span class="i">0${i}</span><span class="lbl">${t[lang]}</span>${t.sub ? ' <span class="chev" aria-hidden="true">▾</span>' : ''}</button>`).join('');
+}
+function triggerWipe(fn){
+  if(reduced || !wipeEl){ fn(); return; }
+  wipeEl.classList.remove('go'); void wipeEl.offsetWidth; wipeEl.classList.add('go');
+  setTimeout(fn, 115);
 }
 function go(id, focus){
-  if(id !== tab){ tab = id; renderTabs(); buildDesk(focus); }
+  if(id !== tab){ triggerWipe(() => { tab = id; renderTabs(); buildDesk(focus); }); }
   else if(focus) focusCluster(focus);
 }
 function openStack(btn, t){
   const r = btn.getBoundingClientRect();
-  stack.style.left = Math.max(8, Math.min(r.left, innerWidth - 276)) + 'px';
-  stack.innerHTML = t.sub.map((s, i) => `<button type="button" class="sheet" data-sub="${s.id}" style="transition-delay:${i*55}ms"><span><span class="n">0${i+1}</span>${s[lang]}</span><small>${WORKS[s.id].length} ${T[lang].pcs}</small></button>`).join('');
+  stack.style.left = Math.max(8, Math.min(r.left, innerWidth - 284)) + 'px';
+  stack.innerHTML = t.sub.map((s, i) => `<button type="button" class="sheet" data-sub="${s.id}"><span><span class="n">0${i+1}</span><span class="s-lbl">${s[lang]}</span></span><small>${WORKS[s.id].length} ${T[lang].pcs}</small></button>`).join('')
+    + `<div class="stack-foot"><span>lxSWAHG // INDEX</span><img src="assets/xerox/lx_smiley.png" alt=""></div>`;
   stack.setAttribute('aria-hidden','false');
   requestAnimationFrame(() => stack.classList.add('open'));
   btn.setAttribute('aria-expanded','true');
@@ -584,7 +707,7 @@ function scatter(r, sizes, cx, y0, k = 2.3){
   });
   return { placed, x0: Math.min(...placed.map(p => p.x)), x1: Math.max(...placed.map(p => p.x + p.pw)), y1: Math.max(...placed.map(p => p.y + p.ph)) };
 }
-const label = (x, y, rot, title, meta) => `<div class="cluster-label" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;transform:rotate(${rot}deg)"><b>/${title}<i>*</i></b>${meta ? `<span>${meta}</span>` : ''}</div>`;
+const label = (x, y, rot, title, meta) => `<div class="cluster-label" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;transform:rotate(${rot}deg)"><img class="cl-sm" src="assets/xerox/lx_smiley.png" alt=""><b>/${title}<i>*</i></b>${meta ? `<span>${meta}</span>` : ''}</div>`;
 /* groups: [{id,title,meta,items:[{pw,ph,html(x,y,rot,pw)}]}] laid out left to right */
 function layoutGroups(groups, r, k){
   let cx = 0, html = '', minY = 0, maxY = 0;
@@ -626,6 +749,11 @@ const BUILD = {
     const vi = R3D.length;
     const items = R3D.map((w, i) => { const pw = 380 * (.9 + r() * .25), k = reg({ act:'lb', gal, i });
       return { pw, ph: pw * w[2] / w[1] + 24, html:(x, y, rot, pw) => sheetHTML({ k, c:'r3d', x, y, r:rot, w:pw, inner: imgTag(gal[i].src, w[1], w[2], w[0]) }) }; });
+    // Handcrafted 3D Vitiligo T-pose model (spins on hover, opens full 3D OrbitControls Lightbox on click!)
+    const kVit = reg({ act:'lb', gal:[{ is3d:true, name:'Vitiligo (3D)', sub: L ? 'модель, созданная собственноручно · тащи чтобы крутить · колесо — масштаб' : 'handcrafted 3D model · drag to orbit · wheel to zoom' }], i:0 });
+    const vitCap = L ? 'Модель, созданная собственноручно. Наведи — крутится, клик — открыть в 3D.' : 'Handcrafted 3D model. Hover to spin, click to inspect in 3D.';
+    const vitInner = `<div class="vit-3d char-vit3d"></div><div class="cap"><b>Vitiligo<i>*</i></b>${vitCap}</div><span class="badge">3D</span>`;
+    items.unshift({ pw: 360, ph: 430, html:(x, y, rot) => sheetHTML({ k:kVit, c:'r3d', x, y, r:rot * .5, w:360, label:'Vitiligo 3D', inner: vitInner }) });
     const vscreen = `<div class="scr"><span class="rec">● REC</span><div class="vid">${imgTag(gal[vi].poster, V3D.w, V3D.h, V3D[lang])}<video muted loop playsinline preload="none" src="${gal[vi].video}"></video></div><span class="bar"><i></i></span></div><div class="cap"><b>${esc(V3D[lang])}</b></div>`;
     const kv = reg({ act:'lb', gal, i:vi });
     const vpw = 320 * (.92 + r() * .16);
@@ -633,7 +761,8 @@ const BUILD = {
     const note = `<span class="big">${L ? 'мой 3D-канал' : 'my 3D channel'}</span>${L ? 'Работы, анимации и процессы в Blender — в телеграм-канале.' : 'Blender works, animations and process shots live in my Telegram channel.'}<br><span class="go">${L ? 'открыть канал ↗' : 'open channel ↗'}</span>`;
     const kn = reg({ act:'link', url: TG3D });
     items.push({ pw:340, ph:200, html:(x, y, rot, pw) => sheetHTML({ k:kn, c:'r3d', cls:'note red', x, y, r:rot, w:pw, inner: note }) });
-    const feed = feedSec('r3d', '3D', R3D.map((w, i) => feedPrint(reg({ act:'lb', gal, i }), imgTag(gal[i].src, w[1], w[2], w[0]), '', ((r()-.5)*5).toFixed(1))).join('')
+    const feed = feedSec('r3d', '3D', `<figure class="print" data-k="${kVit}" tabindex="0">${vitInner}</figure>`
+      + R3D.map((w, i) => feedPrint(reg({ act:'lb', gal, i }), imgTag(gal[i].src, w[1], w[2], w[0]), '', ((r()-.5)*5).toFixed(1))).join('')
       + `<figure class="print" style="--r:${((r()-.5)*4).toFixed(1)}deg"><span class="tape" aria-hidden="true"></span><div class="scr" style="padding-bottom:8px"><video controls playsinline preload="none" poster="${gal[vi].poster}" src="${gal[vi].video}" style="position:static;opacity:1;width:100%;height:auto"></video></div><div class="cap"><b>${esc(V3D[lang])}</b></div></figure>`
       + feedPrint(kn, note, 'note red', -1.5));
     return { html: layoutGroups([{ id:'r3d', title:'3D', meta:'Blender', items }], r, 2.6), feed, first:'r3d' };
@@ -679,15 +808,15 @@ const BUILD = {
     let feed = '';
     const items = CHARS.map(c => {
       const name = lang === 'en' && c.nameEn ? c.nameEn : c.name;
-      const gal = [{ src:`assets/characters/${c.f}.webp`, name, sub: c[lang] }, ...(c.extra || []).map(e => ({ src:`assets/characters/extra/${e[0]}.webp`, name, sub:'extra' }))];
+      const mainSrc = c.customSrc || `assets/characters/${c.f}.webp`;
+      const gal = [{ src:mainSrc, name, sub: c[lang] }, ...(c.extra || []).map(e => ({ src:`assets/characters/extra/${e[0]}.webp`, name, sub:'extra' }))];
       const kMain = reg({ act:'lb', gal, i:0 });
       const ex = (c.extra || []).map((e, j) => ({ e, k: reg({ act:'lb', gal, i:j + 1 }) }));
-      const pw = 400 * (.92 + r() * .16), extraW = 150;
+      const pw = (c.customSrc ? 320 : 400) * (.92 + r() * .16), extraW = 150;
       const ph = pw * c.h / c.w + 110;
       feed += `<figure class="print" data-k="${kMain}" style="--r:${((r()-.5)*4).toFixed(1)}deg" tabindex="0"><span class="tape" aria-hidden="true"></span>${imgTag(gal[0].src, c.w, c.h, name)}<div class="cap"><b>${esc(name)}<i>*</i></b>${c[lang]}</div></figure>`
         + ex.map(o => feedPrint(o.k, imgTag(`assets/characters/extra/${o.e[0]}.webp`, o.e[1], o.e[2], name), 'extra', ((r()-.5)*6).toFixed(1))).join('');
       return { pw: pw + (ex.length ? extraW * .75 : 0), ph: ph + (ex.length > 2 ? 60 : 0), html:(x, y, rot) => {
-        // extras sit tucked behind the main sheet, peeking out on the right
         const behind = ex.map((o, j) => sheetHTML({ k:o.k, c:'chars', cls:'extra', x: x + pw - extraW * .55 + j * 22, y: y - 26 + j * (ph / Math.max(3, ex.length)) * .8, r: +((r() - .5) * 26).toFixed(1), w: extraW, tape:false,
           inner: imgTag(`assets/characters/extra/${o.e[0]}.webp`, o.e[1], o.e[2], name) })).join('');
         return behind + sheetHTML({ k:kMain, c:'chars', x, y, r: rot * .6, w: pw, label: name,
@@ -720,30 +849,46 @@ const BUILD = {
   connect(r){
     const L = lang === 'ru';
     const cards = [
-      { cls:'note red', act:{ act:'link', url: TG }, x:0, y:90, r:-4, w:330, inner:`<span class="big">Telegram</span>@lamex30 — ${L ? 'самый быстрый способ написать' : 'the fastest way to reach me'}<br><span class="go">${T[lang].open}</span>` },
-      { cls:'note ink', act:{ act:'copy' }, x:380, y:40, r:3, w:360, inner:`<span class="big">E-mail</span>${MAIL}<br><span class="go">${T[lang].copy}</span>` },
-      { cls:'note', act:{ act:'link', url: SC }, x:190, y:330, r:-2, w:310, inner:`<span class="big">SoundCloud</span>${L ? 'все мои треки' : 'all of my tracks'} · @shibushibuu<br><span class="go">${T[lang].open}</span>` }
+      { cls:'note red eden-card', act:{ act:'link', url: TG }, x:0, y:90, r:-1.5, w:460,
+        inner:`<div class="eden-txt"><span class="big">Telegram</span>@lamex30 — ${L ? 'самый быстрый способ написать по заказу' : 'the fastest way to reach me'}<br><span class="go">${T[lang].open}</span></div><img class="eden-sil" src="assets/xerox/vitiligo_sil.png" alt="">` },
+      { cls:'note ink', act:{ act:'copy' }, x:500, y:90, r:1.5, w:360,
+        inner:`<span class="big">E-mail</span>${MAIL}<br><span class="go">${T[lang].copy}</span><img src="assets/xerox/swag_px.png" alt="#SWAHG" style="height:20px;width:auto;image-rendering:pixelated;margin-top:16px;filter:invert(1)">` }
     ];
     let html = '', feed = '';
-    cards.forEach(c => { const k = reg(c.act); html += sheetHTML({ k, c:'connect', cls:c.cls, x:c.x, y:c.y, r:c.r, w:c.w, inner:c.inner }); feed += feedPrint(k, c.inner, c.cls, (c.r / 2).toFixed(1)); });
-    html += sheetHTML({ k: reg({ act:'lb', gal:[{ src:'assets/characters/extra/lamex-teeth.webp', name:'true lamex' }], i:0 }), c:'connect', x:560, y:300, r:7, w:230, inner: imgTag('assets/characters/extra/lamex-teeth.webp', 1254, 1254, 'true lamex') });
-    html += label(0, 0, -2, L ? 'связь' : 'contact', '© LAMEX — ' + (L ? 'сайт в разработке' : 'site in progress'));
-    clusters.connect = { x0:-20, y0:-10, x1:820, y1:600 };
-    bounds = { x0:-40, y0:-20, x1:840, y1:620 };
+    cards.forEach(c => { const k = reg(c.act); html += sheetHTML({ k, c:'connect', cls:c.cls, x:c.x, y:c.y, r:c.r, w:c.w, inner:c.inner }); feed += feedPrint(k, c.inner, c.cls, 0); });
+    html += label(0, 0, -1, L ? 'связь' : 'contact', 'lxSWAHG · ' + (L ? 'написать напрямую' : 'direct contact'));
+    clusters.connect = { x0:-20, y0:-10, x1:900, y1:420 };
+    bounds = { x0:-40, y0:-20, x1:920, y1:440 };
     return { html, feed: feedSec('connect', L ? 'связь' : 'contact', feed), first:'connect' };
   }
 };
+const TAB_BG = {
+  home:'assets/xerox/art_home.jpg?v=3',
+  design:'assets/xerox/art_design.jpg?v=3',
+  dev:'assets/xerox/art_dev.jpg?v=3',
+  '3d':'assets/xerox/art_3d.jpg?v=3',
+  video:'assets/xerox/art_video.jpg?v=3',
+  music:'assets/xerox/art_music.jpg?v=3',
+  characters:'assets/xerox/art_characters.jpg?v=3',
+  connect:'assets/xerox/art_connect.jpg?v=3'
+};
+function updateSigils(t){
+  const bg = TAB_BG[t] || TAB_BG.home;
+  document.body.style.setProperty('--tab-bg', `url(${bg})`);
+}
 let firstCluster = null;
 function buildDesk(focus){
   stopAudio();
   world.innerHTML = ''; REG = []; clusters = {}; delay = 0;
   document.body.classList.toggle('on-home', tab === 'home');
+  updateSigils(tab);
   setHint();
   if(tab === 'home'){ renderHome(); $('#feed').innerHTML = ''; return; }
   $('#about').hidden = true;
   const out = BUILD[tab](rnd(11 + tab.length));
   world.innerHTML = U(out.html);
   $('#feed').innerHTML = U(out.feed);
+  if(window.mountVitiligo3D) window.mountVitiligo3D();
   firstCluster = out.first;
   requestAnimationFrame(() => {
     const c = clusters[focus || out.first] || clusters[out.first];
@@ -776,47 +921,70 @@ function copyMail(){
   function fallback(){ const ta = document.createElement('textarea'); ta.value = MAIL; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} ta.remove(); done(); }
 }
 
-/* ---------------- home: about me ---------------- */
+/* ---------------- home: about me (Xerox + Vitiligo) ---------------- */
 const ABOUT = {
-  ru:{ p1:'Меня зовут Илья — для творческих работ я Lamex. Мне 17, я из России, но горизонт вижу шире одной точки на карте.', p2:'Работаю мультитулом: персонажи, 3D, видео, дизайн, музыка, вайбкод-сайты — не держусь одного направления, а перехожу между ними по задаче. Профессионально работаю с ИИ: я раскладываю задачу на большие, подробные промпты и провожу результат через десятки итераций, а не останавливаюсь на первой генерации.',
-    facts:[['Имя','Илья (Lamex)'],['Возраст','17'],['Локация','Россия'],['Инструменты','Blender, After Effects, Affinity, DAW, ИИ-генерация'],['Формат','арт · 3D · видео · дизайн · музыка']], cta:'Смотреть работы', spec:'spec.txt', mascot:'true lamex — мой маскот' },
-  en:{ p1:"My name is Ilya — for creative work I go by Lamex. I'm 17, from Russia, but my horizons reach further than one point on the map.", p2:"I work as a multi-tool: characters, 3D, video, design, music, vibe-coded sites — I don't stick to one direction, I switch between them depending on the task. I work with AI professionally: I break a task down into long, detailed prompts and run the result through dozens of iterations instead of settling for the first generation.",
-    facts:[['Name','Ilya (Lamex)'],['Age','17'],['Location','Russia'],['Tools','Blender, After Effects, Affinity, DAW, AI generation'],['Format','art · 3D · video · design · music']], cta:'See the work', spec:'spec.txt', mascot:'true lamex — my mascot' }
+  ru:{ script:'im just a multi-tool', p1:'Меня зовут Илья — для творческих работ я Lamex. Мне 17, я из России, но горизонт вижу шире одной точки на карте.', p2:'Работаю мультитулом: персонажи, 3D, видео, дизайн, музыка, вайбкод-сайты — не держусь одного направления, а перехожу между ними по задаче. Профессионально работаю с ИИ: я раскладываю задачу на большие, подробные промпты и строю огромные пайплайны для качественного результата.',
+    facts:[['Имя','Илья (Lamex)'],['Возраст','17'],['Локация','Россия'],['Софт','Blender, After Effects, Affinity, DAW, ИИ'],['Формат','арт · 3D · видео · дизайн · музыка']], cta:'Смотреть работы', slogan:'ДАЖЕ В КРИЗИС ЕСТЬ СВЭГ', spec:'spec.txt', mascot:'vitiligo / mascot' },
+  en:{ script:'im just a multi-tool', p1:"My name is Ilya — for creative work I go by Lamex. I'm 17, from Russia, but my horizons reach further than one point on the map.", p2:"I work as a multi-tool: characters, 3D, video, design, music, vibe-coded sites — I don't stick to one direction, I switch between them depending on the task. I work with AI professionally: I break tasks down into long, detailed prompts and build massive pipelines for high-quality results.",
+    facts:[['Name','Ilya (Lamex)'],['Age','17'],['Location','Russia'],['Tools','Blender, After Effects, Affinity, DAW, AI'],['Format','art · 3D · video · design · music']], cta:'See the work', slogan:'EVEN IN A CRISIS THERE IS SWAHG', spec:'spec.txt', mascot:'vitiligo / mascot' }
 };
 function renderHome(){
   const a = ABOUT[lang], el = $('#about');
   el.innerHTML = U(`
     <div class="about-text">
-      <p class="about-path">~/lamex/about.md</p>
-      <h1 class="about-hi" id="bigLogo" aria-label="LAMEX"></h1>
+      <p class="about-script">${a.script}</p>
+      <h1 class="about-hi"><span>LAMEX</span> SWAHG</h1>
+      <div class="about-brand-row">
+        <img class="about-swag-px" src="assets/xerox/swag_px.png" alt="#SWAHG">
+        <img class="about-smiley-mini" src="assets/xerox/lx_smiley.gif" alt="">
+      </div>
       <p class="about-p">${a.p1}</p>
       <p class="about-p">${a.p2}</p>
-      <button type="button" class="cta" id="toWork">${a.cta} →</button>
+      <div class="about-actions">
+        <button type="button" class="cta" id="toWork">${a.cta} →</button>
+        <span class="slogan-bar">${a.slogan}</span>
+      </div>
     </div>
     <div class="about-desk">
-      <figure class="print about-mascot"><span class="tape" aria-hidden="true"></span><img src="assets/characters/true-lamex.webp" alt="${a.mascot}" width="1680" height="945"><figcaption><b>true lamex</b><span>${a.mascot.split('—')[1].trim()}</span></figcaption></figure>
-      <div class="print about-spec"><span class="tape" aria-hidden="true"></span><p class="spec-h">${a.spec}</p><dl>${a.facts.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl></div>
+      <figure class="print about-mascot" id="aboutVitiligo" tabindex="0">
+        <span class="vit-tag">${a.mascot}</span>
+        <img src="assets/xerox/vitiligo_photo.webp" alt="Vitiligo" width="800" height="1200">
+      </figure>
+      <div class="print about-spec">
+        <div class="spec-top"><p class="spec-h">${a.spec}</p><img class="spec-sm" src="assets/xerox/lx_smiley.png" alt=""></div>
+        <dl>${a.facts.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>
+      </div>
     </div>`);
   el.hidden = false;
-  for(let i = marks.length - 1; i > 0; i--) if(!marks[i].el.isConnected) marks.splice(i, 1);
-  addMark(el.querySelector('#bigLogo'), true);
   $('#toWork').addEventListener('click', () => go('design'));
+  $('#aboutVitiligo').addEventListener('click', () => openLb([{ src:'assets/xerox/vitiligo_photo.webp', name:'Vitiligo', sub: lang === 'ru' ? 'маскот' : 'mascot' }], 0));
 }
 
-/* ---------------- lightbox ---------------- */
+/* ---------------- lightbox (directional slide + 3D OrbitControls + close shutter) ---------------- */
 const lb = $('#lb');
 let lbGal = [], lbI = 0;
-function openLb(gal, i){ lbGal = gal; lbI = i; showLb(); lb.hidden = false; $('#lbX').focus(); }
-function showLb(){
+function openLb(gal, i){ lbGal = gal; lbI = i; lb.classList.remove('closing'); showLb(0); lb.hidden = false; $('#lbX').focus(); }
+function showLb(dir = 0){
   const g = lbGal[lbI], m = $('#lbMedia');
-  m.innerHTML = U(g.video ? `<video src="${g.video}" poster="${g.poster}" controls autoplay playsinline></video>` : `<img src="${g.src}" alt="${esc(g.name || '')}">`);
+  m.classList.remove('slide-next','slide-prev');
+  if(g.is3d){
+    m.innerHTML = `<div class="vit3d-lb-box" id="lb3d"></div>`;
+    if(window.mountVitiligoLightbox) window.mountVitiligoLightbox($('#lb3d'));
+  } else {
+    m.innerHTML = U(g.video ? `<video src="${g.video}" poster="${g.poster}" controls autoplay playsinline></video>` : `<img src="${g.src}" alt="${esc(g.name || '')}">`);
+  }
+  if(dir !== 0){ void m.offsetWidth; m.classList.add(dir > 0 ? 'slide-next' : 'slide-prev'); }
   $('#lbName').textContent = g.name || '';
   $('#lbSub').textContent = g.sub || '';
   const many = lbGal.length > 1;
   $('#lbPrev').hidden = !many; $('#lbNext').hidden = !many;
 }
-function stepLb(d){ lbI = (lbI + d + lbGal.length) % lbGal.length; showLb(); }
-function closeLb(){ lb.hidden = true; $('#lbMedia').innerHTML = ''; }
+function stepLb(d){ lbI = (lbI + d + lbGal.length) % lbGal.length; showLb(d); }
+function closeLb(){
+  if(lb.hidden || lb.classList.contains('closing')) return;
+  lb.classList.add('closing');
+  setTimeout(() => { lb.hidden = true; lb.classList.remove('closing'); $('#lbMedia').innerHTML = ''; }, 160);
+}
 $('#lbX').addEventListener('click', closeLb);
 $('#lbPrev').addEventListener('click', () => stepLb(-1));
 $('#lbNext').addEventListener('click', () => stepLb(1));
@@ -826,51 +994,52 @@ addEventListener('keydown', e => {
   if(!lb.hidden && lbGal.length > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) stepLb(e.key === 'ArrowLeft' ? -1 : 1);
 });
 
-/* ---------------- language ---------------- */
+/* ---------------- language (with quick Xerox blink) ---------------- */
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+  if(lang === b.dataset.lang) return;
   lang = b.dataset.lang;
   document.querySelectorAll('[data-lang]').forEach(x => x.setAttribute('aria-pressed', x.dataset.lang === lang));
   document.documentElement.lang = lang;
   $('#home').textContent = T[lang].home; $('#lbX').textContent = T[lang].close;
+  document.body.classList.remove('lang-flash'); void document.body.offsetWidth; document.body.classList.add('lang-flash');
   closeStack(); renderTabs(); buildDesk();
 }));
 
-/* ---------------- preloader: pull every asset in before the desk opens ---------------- */
+/* ---------------- preloader: xerox scan-bar roll ---------------- */
 function assetList(){
-  const L = new Set(['assets/dev/mawrelle.svg', 'assets/dev/aura-drop.webp', 'assets/dev/yumi.webp', 'assets/characters/true-lamex.webp']);
+  const L = new Set([
+    'assets/xerox/vitiligo_bw.webp', 'assets/xerox/vitiligo_pop.webp', 'assets/xerox/vitiligo_sil.png',
+    'assets/dev/mawrelle.svg', 'assets/dev/aura-drop.webp', 'assets/dev/yumi.webp'
+  ]);
   Object.values(WORKS).forEach(list => list.forEach(w => L.add(D + w[0] + '.webp')));
   R3D.forEach(w => L.add(`assets/3d/${w[0]}.webp`));
   MUSIC.forEach(m => L.add(`assets/music/${m.f}.mp3`));
   L.add(`assets/video/${V3D.f}.webp`); L.add(`assets/video/${V3D.f}.mp4`);
   VIDEOS.forEach(v => { L.add(`assets/video/${v.f}.webp`); L.add(`assets/video/${v.f}.mp4`); });
-  CHARS.forEach(c => { L.add(`assets/characters/${c.f}.webp`); (c.extra || []).forEach(e => L.add(`assets/characters/extra/${e[0]}.webp`)); });
+  CHARS.forEach(c => { if(c.f) L.add(`assets/characters/${c.f}.webp`); (c.extra || []).forEach(e => L.add(`assets/characters/extra/${e[0]}.webp`)); });
   return [...L];
 }
 function preload(){
-  const pre = $('#pre'), fill = $('#preFill'), pct = $('#prePct'), mb = $('#preMb'), cnt = $('#preCount'), file = $('#preFile');
+  const pre = $('#pre'), wrap = $('#preWrap'), pct = $('#prePct'), file = $('#preFile');
   document.body.classList.add('loading');
-  addMark($('#preMark'), true);
-  // nothing on the page reacts while the loader is up: no keys, no wheel, no clicks through
   const KEYS = /^(Tab|Enter| |Escape|Arrow\w+|PageUp|PageDown|Home|End)$/;
   const block = e => { if(!pre.isConnected) return; if(e.type === 'keydown' && !KEYS.test(e.key)) return; e.preventDefault(); e.stopPropagation(); };
   ['keydown','wheel','touchmove'].forEach(t => addEventListener(t, block, { capture:true, passive:false }));
   const list = assetList();
-  const FONT_W = 400000; // the Google fonts count as a small slice of the bar
-  const total = list.reduce((n, p) => n + (SIZES[p] || 200000), 0) + FONT_W;
-  let got = 0, done = 0, shown = 0;
-  const pad = n => String(n).padStart(3, '0');
+  const FONT_W = 250000;
+  const total = list.reduce((n, p) => n + (SIZES[p] || 180000), 0) + FONT_W;
+  let got = 0, shown = 0;
   const draw = () => {
     const p = Math.min(100, got / total * 100);
-    shown += (p - shown) * .25; if(p - shown < .1) shown = p;
-    fill.style.width = shown.toFixed(2) + '%'; pct.textContent = Math.floor(shown) + '%';
+    shown += (p - shown) * .28; if(p - shown < .2) shown = p;
+    wrap.style.setProperty('--p', shown.toFixed(1) + '%');
+    pct.textContent = Math.floor(shown) + '%';
     pre.setAttribute('aria-valuenow', Math.floor(shown));
-    mb.textContent = `${(got / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB`;
-    cnt.textContent = `${pad(done)}/${pad(list.length)}`;
   };
   let raf; (function tick(){ draw(); raf = requestAnimationFrame(tick); })();
   async function one(p){
-    const expect = SIZES[p] || 200000; let seen = 0;
-    file.textContent = '> ' + p.replace('assets/', '');
+    const expect = SIZES[p] || 180000; let seen = 0;
+    file.textContent = p.replace('assets/', '');
     try{
       const res = await fetch(p);
       if(!res.ok) throw 0;
@@ -882,8 +1051,8 @@ function preload(){
         blob = new Blob(parts, { type });
       } else blob = await res.blob();
       BLOB[p] = URL.createObjectURL(blob);
-    }catch(e){ /* a missing file just keeps its normal URL */ }
-    got += Math.max(0, expect - seen); done++;
+    }catch(e){}
+    got += Math.max(0, expect - seen);
   }
   async function pool(n){
     let i = 0;
@@ -891,24 +1060,21 @@ function preload(){
   }
   const fonts = (async () => {
     try{
-      await Promise.all(FONTS.map(f => document.fonts.load(`${f[4]} ${f[2]} 40px ${f[1]}`)).concat(
-        ['500 14px "Fira Code"','700 14px "Fira Code"','400 14px "PT Mono"'].map(f => document.fonts.load(f))));
+      await Promise.all(['700 40px "Cormorant Garamond"','400 24px "Marck Script"','700 14px "Fira Code"','400 14px "PT Mono"'].map(f => document.fonts.load(f)));
       await document.fonts.ready;
     }catch(e){}
     got += FONT_W;
   })();
-  return Promise.all([pool(6), fonts]).then(async () => {
-    // decode the pictures now so the first pan across the desk never stutters
-    file.textContent = '> раскладываю распечатки…';
+  return Promise.all([pool(8), fonts]).then(async () => {
     await Promise.all(list.filter(p => /\.(webp|png|svg)$/.test(p) && BLOB[p]).map(p => { const im = new Image(); im.src = BLOB[p]; return im.decode ? im.decode().catch(() => {}) : null; }));
     got = total; draw();
-    await new Promise(r => setTimeout(r, 380));
-    cancelAnimationFrame(raf); fill.style.width = '100%'; pct.textContent = '100%';
-    file.textContent = '✓ всё на столе'; file.classList.add('ok');
-    await new Promise(r => setTimeout(r, 450));
+    cancelAnimationFrame(raf);
+    wrap.style.setProperty('--p', '100%'); pct.textContent = '100%';
+    file.textContent = 'ok';
+    // Ink-bleed lift-off (zero invert!)
     renderTabs(); buildDesk();
     pre.classList.add('done');
-    setTimeout(() => { pre.remove(); document.body.classList.remove('loading'); }, 1250);
+    setTimeout(() => { pre.remove(); document.body.classList.remove('loading'); }, 580);
   });
 }
 preload();
