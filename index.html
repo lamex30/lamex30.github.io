@@ -243,7 +243,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .about-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
 .cta{border:2.5px solid var(--ink);background:var(--ink);color:#fff;font:700 14px/1 var(--f-code);text-transform:uppercase;padding:14px 24px;box-shadow:6px 6px 0 var(--red);transition:transform .14s,box-shadow .14s,background .12s}
 .cta:hover{background:var(--red);color:#fff;box-shadow:0 -6px 0 rgba(0,0,0,.16),6px 6px 0 var(--ink);transform:translate(-2px,-2px)}
-.slogan-bar{background:var(--red);color:#fff;padding:9px 16px;font:700 18px/1 var(--f-serif);letter-spacing:.02em;text-transform:uppercase;box-shadow:4px 4px 0 #000}
+/* Hand-scrawled crimson red ink slogan in the gap between About text & Vitiligo photo */
+.ink-slogan{
+  position:absolute;left:47%;top:18%;z-index:5;pointer-events:none;
+  transform:translate(-50%,0) rotate(-13deg) skewX(-9deg);
+  font:400 clamp(30px,3.4vw,52px)/.86 var(--f-script);
+  color:var(--red);
+  letter-spacing:.02em;
+  text-align:center;
+  white-space:nowrap;
+  filter:url(#xeroxEdge);
+  text-shadow:0 0 2.5px rgba(168,0,18,.42),1px -2px 0 rgba(168,0,18,.22),-2px 2px 0 rgba(168,0,18,.16);
+}
+.ink-slogan span{display:block}
+.ink-slogan span:first-child{transform:translateX(-12px) rotate(-2deg)}
+.ink-slogan span:last-child{transform:translateX(18px) rotate(3deg);font-size:1.18em}
 
 /* 3D Vitiligo Card + Spec */
 .about-desk{position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:16px}
@@ -269,6 +283,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 @media (max-width:920px){
   .about{grid-template-columns:1fr;align-items:start}
+  .ink-slogan{position:relative;left:auto;top:auto;transform:rotate(-5deg) skewX(-6deg);margin:4px 0 -8px}
   .about-desk{align-items:stretch;padding:10px 4px 40px}
   .about-mascot,.about-spec{width:100%;margin-top:0}
   .about-mascot .vit-tag{left:8px;top:12px}
@@ -917,6 +932,7 @@ const ABOUT = {
 };
 function renderHome(){
   const a = ABOUT[lang], el = $('#about');
+  const sl = lang === 'ru' ? ['даже в кризис', 'есть свэг'] : ['even in a crisis', 'there is swahg'];
   el.innerHTML = U(`
     <div class="about-text">
       <p class="about-script">${a.script}</p>
@@ -929,9 +945,9 @@ function renderHome(){
       <p class="about-p">${a.p2}</p>
       <div class="about-actions">
         <button type="button" class="cta" id="toWork">${a.cta} →</button>
-        <span class="slogan-bar">${a.slogan}</span>
       </div>
     </div>
+    <p class="ink-slogan" aria-hidden="true"><span>${sl[0]}</span><span>${sl[1]}</span></p>
     <div class="about-desk">
       <figure class="print about-mascot" id="aboutVitiligo" tabindex="0">
         <span class="vit-tag">${a.mascot}</span>
