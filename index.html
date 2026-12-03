@@ -15,8 +15,8 @@
 <style>
 /* LAMEX SWAHG — Raw Gritty Xerox Zine + Stretched Serif + 3D Vitiligo */
 :root{
-  --paper:#F5F5F3;
-  --paper-2:#E8E8E4;
+  --paper:#FFFFFF;
+  --paper-2:#F2F2F0;
   --sheet:#FFFFFF;
   --ink:#000000;
   --ink-2:#4A4A46;
@@ -50,8 +50,16 @@ button{font:inherit;color:inherit;cursor:pointer}
   background-image:url(assets/xerox/grain.png);
   background-size:256px 256px;
   mix-blend-mode:multiply;
-  opacity:.24;
+  opacity:.09;
 }
+/* Thematic thorny cyber-sigilism ink patterns in corners */
+.sigil-ink{position:fixed;pointer-events:none;z-index:1;opacity:.9;mix-blend-mode:multiply}
+.sigil-ink-tr{top:calc(var(--headh) - 10px);right:-10px;width:230px;height:230px}
+.sigil-ink-bl{bottom:-12px;left:-12px;width:210px;height:210px;transform:rotate(180deg)}
+.sigil-ink.swap{animation:sigilFade .26s ease-out}
+@keyframes sigilFade{0%{opacity:0;transform:scale(1.06)}100%{opacity:.9;transform:none}}
+.sigil-ink-bl.swap{animation:sigilFadeBL .26s ease-out}
+@keyframes sigilFadeBL{0%{opacity:0;transform:rotate(180deg) scale(1.06)}100%{opacity:.9;transform:rotate(180deg)}}
 
 /* REFERENCE-MATCHED ANIMATIONS: focus-echo (Ref 2), vertical trail (Ref 9), dry-brush smear (Ref 11) — ZERO invert, ZERO blur, ZERO clip cuts */
 .lang-flash{animation:echoFocus .26s ease-out}
@@ -396,9 +404,11 @@ body.loading{overflow:hidden}
 </head>
 <body>
 
-<!-- Static fine-art Xerox background + static monochrome grain STRICTLY BEHIND all works -->
+<!-- Pure white background + subtle static grain + thematic corner ink sigils strictly behind works -->
 <div class="bg-art" id="bgArt" aria-hidden="true"></div>
 <div class="grain-overlay" aria-hidden="true"></div>
+<img class="sigil-ink sigil-ink-tr" id="sigilTR" src="assets/xerox/sigil_ink.png" alt="" aria-hidden="true">
+<img class="sigil-ink sigil-ink-bl" id="sigilBL" src="assets/xerox/sigil_ink.png" alt="" aria-hidden="true">
 <div class="page-wipe" id="pageWipe" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="xeroxEdge">
@@ -877,7 +887,24 @@ const BUILD = {
     return { html, feed: feedSec('connect', L ? 'связь' : 'contact', feed), first:'connect' };
   }
 };
-function updateSigils(){}
+const TAB_SIGILS = {
+  home:'assets/xerox/sigil_ink.png',
+  design:'assets/xerox/sigil_design.png',
+  dev:'assets/xerox/sigil_dev.png',
+  '3d':'assets/xerox/sigil_3d.png',
+  video:'assets/xerox/sigil_video.png',
+  music:'assets/xerox/sigil_music.png',
+  characters:'assets/xerox/sigil_characters.png',
+  connect:'assets/xerox/sigil_connect.png'
+};
+function updateSigils(t){
+  const src = TAB_SIGILS[t] || TAB_SIGILS.home;
+  [$('#sigilTR'), $('#sigilBL')].forEach(el => {
+    if(!el) return;
+    el.src = src;
+    el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap');
+  });
+}
 let firstCluster = null;
 function buildDesk(focus){
   stopAudio();
