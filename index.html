@@ -40,14 +40,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--red);outline-offset:3px}
 [hidden]{display:none!important}
 
-/* Pure white paper + slightly blurred ink-bled black grid dots (strictly behind works!) */
+/* Pure white paper base behind static grain and moving 1-bit ink-dot grid */
 .bg-art{
   position:fixed;inset:0;z-index:0;pointer-events:none;
   background-color:#FFFFFF;
-  background-image:radial-gradient(circle,rgba(0,0,0,.92) 0,rgba(0,0,0,.76) 1.7px,rgba(0,0,0,.24) 3.2px,transparent 4.8px);
-  background-size:38px 38px;
-  background-position:19px 19px;
-  filter:url(#dotBleed);
 }
 .grain-overlay{
   position:fixed;inset:0;z-index:1;pointer-events:none;
@@ -131,8 +127,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stack-foot{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#000;color:#fff;font:700 10px/1 var(--f-code);letter-spacing:.08em}
 .stack-foot img{height:18px;width:auto;filter:invert(1)}
 
-/* ============ DESK (TRANSPARENT OVER STATIC GRAIN + FULL-SCREEN FINE ART) ============ */
-.desk{position:fixed;inset:calc(var(--headh) + env(safe-area-inset-top,0px)) 0 0 0;z-index:2;overflow:hidden;cursor:grab;touch-action:none;background:transparent}
+/* ============ DESK (MOVING 64-UNIQUE 1-BIT RAGGED INK DOTS GRID) ============ */
+.desk{position:fixed;inset:calc(var(--headh) + env(safe-area-inset-top,0px)) 0 0 0;z-index:2;overflow:hidden;cursor:grab;touch-action:none;background-color:transparent;background-image:url(assets/xerox/ink_dots.png);background-repeat:repeat;background-size:512px 512px;image-rendering:pixelated}
 .desk.dragging{cursor:grabbing}
 .world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .world.fly{transition:transform .48s cubic-bezier(.7,0,.2,1)}
@@ -234,7 +230,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lb .x:hover{background:var(--red);color:#fff;border-color:var(--ink)}
 
 /* ============ HOME / ABOUT (TRANSPARENT OVER STATIC GRAIN + FINE-ART ETCHING) ============ */
-.about{position:fixed;inset:calc(var(--headh) + env(safe-area-inset-top,0px)) 0 0 0;z-index:2;overflow:auto;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:40px;align-items:center;padding:30px clamp(18px,5vw,76px);background:transparent}
+.about{position:fixed;inset:calc(var(--headh) + env(safe-area-inset-top,0px)) 0 0 0;z-index:2;overflow:auto;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:40px;align-items:center;padding:30px clamp(18px,5vw,76px);background-color:transparent;background-image:url(assets/xerox/ink_dots.png);background-repeat:repeat;background-size:512px 512px;image-rendering:pixelated}
 .on-home .desk,.on-home .hint,.on-home .home{display:none}
 .about-script{margin:0 0 6px;font:400 28px/1 var(--f-script);color:var(--ink)}
 .about-hi{margin:10px 0 24px;display:inline-block;font:700 clamp(54px,6.4vw,96px)/.82 var(--f-serif);letter-spacing:-.04em;text-transform:uppercase;color:var(--ink);transform:scaleY(1.75) scaleX(.76);transform-origin:left center;filter:url(#xeroxEdge);text-shadow:0 -7px 0 rgba(0,0,0,.14),0 7px 0 rgba(0,0,0,.11)}
@@ -302,7 +298,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 
 /* ============ PRELOADER: XEROX SCAN-BAR ROLL ============ */
-.pre{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background-color:#FFFFFF;background-image:radial-gradient(circle,rgba(0,0,0,.92) 0,rgba(0,0,0,.76) 1.7px,rgba(0,0,0,.24) 3.2px,transparent 4.8px);background-size:38px 38px;background-position:19px 19px;-webkit-user-select:none;user-select:none;touch-action:none;transition:transform .42s cubic-bezier(.75,0,.2,1) .12s}
+.pre{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background-color:#FFFFFF;background-image:url(assets/xerox/ink_dots.png);background-repeat:repeat;background-size:512px 512px;image-rendering:pixelated;-webkit-user-select:none;user-select:none;touch-action:none;transition:transform .42s cubic-bezier(.75,0,.2,1) .12s}
 .pre.invert{filter:invert(1)}
 .pre.done{transform:translateY(-102%)}
 .pre-scan-wrap{position:relative;width:min(520px,92vw);padding:34px 24px;border:2.5px solid var(--ink);background:#fff;box-shadow:10px 10px 0 #000;overflow:hidden}
@@ -604,7 +600,7 @@ let clusters = {};
 function applyCam(){
   world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
   desk.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
-  desk.style.backgroundSize = `${28*cam.s}px ${28*cam.s}px`;
+  desk.style.backgroundSize = `${512*cam.s}px ${512*cam.s}px`;
   const w = desk.clientWidth, h = desk.clientHeight;
   const vx0 = -cam.x / cam.s, vy0 = -cam.y / cam.s, vx1 = vx0 + w / cam.s, vy1 = vy0 + h / cam.s;
   const lost = vx1 < bounds.x0 + 60 || vx0 > bounds.x1 - 60 || vy1 < bounds.y0 + 60 || vy0 > bounds.y1 - 60 || cam.s < .18;
