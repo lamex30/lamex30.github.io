@@ -26,6 +26,7 @@
   --f-script:"Marck Script",cursive;
   --f-code:"Fira Code",ui-monospace,Menlo,monospace;
   --f-mono:"PT Mono",ui-monospace,Menlo,monospace;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
   --headh:70px;
   --sh:#000000;
   color-scheme:light;
@@ -67,15 +68,6 @@ button{font:inherit;color:inherit;cursor:pointer}
   0%{text-shadow:0 -8px 0 rgba(0,0,0,.22),0 8px 0 rgba(0,0,0,.18),0 -15px 0 rgba(0,0,0,.09)}
   100%{text-shadow:none}
 }
-@keyframes sheetSmear{
-  0%{opacity:0;transform:translateX(-18px);text-shadow:-14px 0 0 rgba(0,0,0,.18),-26px 0 0 rgba(0,0,0,.08)}
-  100%{opacity:1;transform:none;text-shadow:none}
-}
-.stack.open .sheet{animation:sheetSmear .22s cubic-bezier(.2,.9,.3,1) both}
-.stack.open .sheet:nth-child(2){animation-delay:30ms}
-.stack.open .sheet:nth-child(3){animation-delay:60ms}
-.stack.open .sheet:nth-child(4){animation-delay:90ms}
-.stack.open .sheet:nth-child(5){animation-delay:120ms}
 @keyframes playEcho{
   0%{box-shadow:0 -8px 0 rgba(0,0,0,.25),0 8px 0 rgba(168,0,18,.25);transform:scale(.92)}
   100%{box-shadow:3px 3px 0 #000;transform:none}
@@ -106,27 +98,31 @@ button{font:inherit;color:inherit;cursor:pointer}
 .logo:hover .logo-banner{filter:drop-shadow(0 -4px 0 rgba(0,0,0,.22)) drop-shadow(0 4px 0 rgba(0,0,0,.16))}
 .logo:hover .logo-smiley{transform:rotate(-12deg) scale(1.08)}
 
-.tabs{display:flex;gap:4px;margin-left:auto;align-items:center;height:100%;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tabs{position:relative;display:flex;gap:4px;margin-left:auto;align-items:center;height:100%;min-width:0;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{position:relative;display:flex;align-items:center;gap:4px;border:0;background:none;padding:9px clamp(7px,.8vw,11px);font:700 clamp(14px,1.25vw,17px)/1 var(--f-serif);letter-spacing:-.02em;text-transform:uppercase;color:var(--ink);white-space:nowrap;transition:text-shadow .16s,color .12s}
+.tab-pill{position:absolute;top:50%;left:0;height:36px;margin-top:-18px;background:var(--ink);z-index:0;pointer-events:none;transition:transform .26s var(--ease-out),width .26s var(--ease-out)}
+.tab{position:relative;z-index:1;display:flex;align-items:center;gap:4px;border:0;background:none;padding:9px clamp(7px,.8vw,11px);font:700 clamp(14px,1.25vw,17px)/1 var(--f-serif);letter-spacing:-.02em;text-transform:uppercase;color:var(--ink);white-space:nowrap;transition:text-shadow .16s,color .12s,transform .1s var(--ease-out)}
+.tab:active{transform:scale(.96)}
 .tab span.lbl{display:inline-block;transform:scaleY(1.8) scaleX(.8);transform-origin:center}
 .tab .i{font:700 9px/1 var(--f-code);color:var(--red);margin-right:2px}
 /* Focus-echo hover (Ref 2) */
 .tab:hover{color:var(--ink);text-shadow:0 -6px 0 rgba(0,0,0,.22),0 6px 0 rgba(0,0,0,.16),0 -11px 0 rgba(0,0,0,.08)}
-.tab[aria-current="true"]{background:var(--ink);color:#fff;text-shadow:none}
+.tab[aria-current="true"]{color:#fff;text-shadow:none}
 .tab[aria-current="true"] .i{color:var(--red-hi)}
 .tab .chev{display:inline-block;font:700 10px/1 var(--f-code);margin-left:2px}
 .tab[aria-expanded="true"] .chev{transform:rotate(180deg)}
 
 .lang{display:flex;border:2px solid var(--ink);margin-left:8px;background:#fff}
-.lang button{border:0;background:transparent;padding:5px 8px;font:700 11px/1 var(--f-code);transition:background .12s,color .12s}
+.lang button{border:0;background:transparent;padding:5px 8px;font:700 11px/1 var(--f-code);transition:background .12s,color .12s,transform .1s var(--ease-out)}
+.lang button:active{transform:scale(.94)}
 .lang button[aria-pressed="true"]{background:var(--red);color:#fff}
 .lang button:hover:not([aria-pressed="true"]){background:var(--ink);color:#fff}
 
-/* Clean Intact Zine Dropdown Menu */
-.stack{position:fixed;z-index:45;top:calc(var(--headh) + env(safe-area-inset-top,0px) - 2px);width:270px;pointer-events:none;border:2px solid var(--ink);border-left:7px solid var(--red);background:#fff;box-shadow:8px 8px 0 #000;opacity:0;transform:translateY(-8px);transition:opacity .16s,transform .16s}
+/* One-gesture instant dropdown from trigger origin (choreograph + emil-design-eng: 0ms stagger) */
+.stack{position:fixed;z-index:45;top:calc(var(--headh) + env(safe-area-inset-top,0px) - 2px);width:270px;pointer-events:none;border:2px solid var(--ink);border-left:7px solid var(--red);background:#fff;box-shadow:8px 8px 0 #000;transform-origin:top left;opacity:0;transform:scale(.96) translateY(-4px);transition:opacity .15s var(--ease-out),transform .15s var(--ease-out)}
 .stack.open{pointer-events:auto;opacity:1;transform:none}
 .stack .sheet{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1.5px solid var(--ink);background:#fff;padding:12px 14px;font:700 16px/1 var(--f-serif);text-transform:uppercase;text-align:left;transition:background .1s,text-shadow .14s}
+.stack .sheet:active{transform:scale(.98)}
 .stack .sheet .s-lbl{display:inline-block;transform:scaleY(1.48) scaleX(.85);transform-origin:left}
 .stack .sheet small{font:400 15px/1 var(--f-script);color:var(--ink-2);text-transform:none}
 .stack .sheet:hover{background:var(--ink);color:#fff;text-shadow:0 -5px 0 rgba(255,255,255,.22),0 5px 0 rgba(255,255,255,.15)}
@@ -397,7 +393,39 @@ body.loading{overflow:hidden}
 .lb .nav{display:flex;gap:6px}
 .lb video{display:block;max-width:100%;max-height:calc(100vh - 150px);margin:0 auto;background:#000}
 
+/* Tactile press feedback (:active) + Xerox Desk Minimap + Custom Ink Crosshair & Magnetic Crop */
+.home:active{transform:translate(-50%,0) scale(.96);box-shadow:2px 2px 0 var(--ink)}
+.cta:active{transform:scale(.97);box-shadow:2px 2px 0 var(--red)}
+.lb .x:active{transform:scale(.95)}
+
+.minimap{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:32;width:166px;height:96px;background:#fff;border:2px solid var(--ink);box-shadow:5px 5px 0 #000;cursor:crosshair;overflow:hidden;user-select:none}
+.on-home .minimap{display:none}
+.mm-head{height:16px;background:#000;color:#fff;font:700 8.5px/16px var(--f-code);letter-spacing:.08em;padding:0 6px;display:flex;justify-content:space-between}
+.mm-body{position:relative;width:100%;height:80px;background:#fff}
+.mm-dot{position:absolute;background:#000;pointer-events:none}
+.mm-view{position:absolute;border:1.8px solid var(--red-hi);background:rgba(196,0,22,.08);pointer-events:none}
+
+/* Custom Ink Crosshair + Magnetic Red Crop Brackets (desktop fine pointer only) */
+.ink-cursor,.mag-crop{display:none}
+@media (pointer:fine){
+  body.has-ink-cur .desk,body.has-ink-cur .desk .print{cursor:none!important}
+  .ink-cursor{display:block;position:fixed;top:0;left:0;z-index:140;pointer-events:none;opacity:0;transition:opacity .12s;will-change:transform}
+  .ink-cursor.on{opacity:1}
+  .ink-cursor .cx{position:absolute;left:-11px;top:-1px;width:22px;height:2px;background:#000}
+  .ink-cursor .cy{position:absolute;left:-1px;top:-11px;width:2px;height:22px;background:#000}
+  .ink-cursor.down .cx,.ink-cursor.down .cy{transform:scale(.78);background:var(--red-hi)}
+  .ink-cursor .clbl{position:absolute;left:12px;top:8px;padding:2px 5px;background:#000;color:#fff;font:700 9px/1 var(--f-code);letter-spacing:.08em;white-space:nowrap}
+  .ink-cursor.open-mode .clbl{background:var(--red-hi)}
+  .mag-crop{display:block;position:fixed;z-index:35;pointer-events:none;opacity:0;transition:opacity .12s,transform .16s var(--ease-out),width .16s var(--ease-out),height .16s var(--ease-out);will-change:transform,width,height}
+  .mag-crop.on{opacity:1}
+  .mag-crop i{position:absolute;width:16px;height:16px;border-color:var(--red-hi);border-style:solid}
+  .mag-crop .c1{top:-7px;left:-7px;border-width:2.5px 0 0 2.5px}
+  .mag-crop .c2{top:-7px;right:-7px;border-width:2.5px 2.5px 0 0}
+  .mag-crop .c3{bottom:-7px;left:-7px;border-width:0 0 2.5px 2.5px}
+  .mag-crop .c4{bottom:-7px;right:-7px;border-width:0 2.5px 2.5px 0}
+}
 @media (max-width:720px){
+  .minimap,.ink-cursor,.mag-crop{display:none!important}
   .feed .print.note,.feed .print.eden-card{width:auto;margin-inline:4px}
 }
 </style>
@@ -440,6 +468,12 @@ body.loading{overflow:hidden}
 </div>
 <p class="hint" id="hint"></p>
 <button class="home" id="home" type="button">↩ Вернуться к работам</button>
+<div class="minimap" id="minimap" aria-hidden="true">
+  <div class="mm-head"><span>DESK MAP</span><span>CLICK</span></div>
+  <div class="mm-body" id="mmBody"><div class="mm-view" id="mmView"></div></div>
+</div>
+<div class="mag-crop" id="magCrop" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
+<div class="ink-cursor" id="inkCursor" aria-hidden="true"><span class="cx"></span><span class="cy"></span><span class="clbl" id="inkCurLbl">DRAG</span></div>
 
 <section class="about" id="about" hidden></section>
 <main class="feed" id="feed"></main>
@@ -572,11 +606,31 @@ const logo = $('#logo');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 logo.addEventListener('click', () => { closeStack(); go('home'); });
 
-/* ---------------- tabs + zine dropdown + shutter transition ---------------- */
+/* ---------------- tabs + sliding ink pill + zine dropdown + shutter transition ---------------- */
 let tab = 'home';
 const tabsEl = $('#tabs'), stack = $('#stack'), wipeEl = $('#pageWipe');
+function positionTabPill(instant = false){
+  const pill = $('#tabPill');
+  const active = tabsEl.querySelector('.tab[aria-current="true"]');
+  if(!pill || !active) return;
+  if(instant) pill.style.transition = 'none';
+  pill.style.width = active.offsetWidth + 'px';
+  pill.style.transform = `translate3d(${active.offsetLeft}px,0,0)`;
+  if(instant){ void pill.offsetWidth; pill.style.transition = ''; }
+}
 function renderTabs(){
-  tabsEl.innerHTML = TABS.map((t, i) => `<button type="button" class="tab" data-tab="${t.id}" aria-current="${t.id===tab}" ${t.sub ? 'aria-expanded="false"' : ''}><span class="i">0${i}</span><span class="lbl">${t[lang]}</span>${t.sub ? ' <span class="chev" aria-hidden="true">▾</span>' : ''}</button>`).join('');
+  if(!tabsEl.querySelector('.tab')){
+    tabsEl.innerHTML = `<span class="tab-pill" id="tabPill" aria-hidden="true"></span>`
+      + TABS.map((t, i) => `<button type="button" class="tab" data-tab="${t.id}" aria-current="${t.id===tab}" ${t.sub ? 'aria-expanded="false"' : ''}><span class="i">0${i}</span><span class="lbl">${t[lang]}</span>${t.sub ? ' <span class="chev" aria-hidden="true">▾</span>' : ''}</button>`).join('');
+    requestAnimationFrame(() => positionTabPill(true));
+  } else {
+    tabsEl.querySelectorAll('.tab').forEach((b, i) => {
+      const t = TABS[i];
+      b.setAttribute('aria-current', t.id === tab);
+      b.querySelector('.lbl').textContent = t[lang];
+    });
+    requestAnimationFrame(() => positionTabPill(false));
+  }
 }
 function triggerWipe(fn){
   if(reduced || !wipeEl){ fn(); return; }
@@ -630,6 +684,7 @@ function applyCam(){
   const vx0 = -cam.x / cam.s, vy0 = -cam.y / cam.s, vx1 = vx0 + w / cam.s, vy1 = vy0 + h / cam.s;
   const lost = vx1 < bounds.x0 + 60 || vx0 > bounds.x1 - 60 || vy1 < bounds.y0 + 60 || vy0 > bounds.y1 - 60 || cam.s < .18;
   $('#home').classList.toggle('show', lost);
+  updateMinimapView();
 }
 function flyTo(x0, y0, x1, y1, pad = 60){
   const w = desk.clientWidth, h = desk.clientHeight;
@@ -688,7 +743,7 @@ function endDrag(e){
 desk.addEventListener('pointerup', endDrag);
 desk.addEventListener('pointercancel', endDrag);
 desk.addEventListener('keydown', e => { if((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('print')){ e.preventDefault(); activate(e.target); } });
-addEventListener('resize', () => applyCam());
+addEventListener('resize', () => { applyCam(); positionTabPill(true); });
 desk.addEventListener('scroll', () => { if(desk.scrollTop || desk.scrollLeft){ desk.scrollTop = 0; desk.scrollLeft = 0; } });
 
 /* ---------------- items: what a click on a print does ---------------- */
@@ -696,10 +751,109 @@ let REG = [];
 const reg = o => (REG.push(o), REG.length - 1);
 function activate(el){
   const it = REG[+el.dataset.k]; if(!it) return;
-  if(it.act === 'lb') openLb(it.gal, it.i);
+  if(it.act === 'lb') openLb(it.gal, it.i, el);
   else if(it.act === 'link') window.open(it.url, '_blank', 'noopener');
   else if(it.act === 'copy') copyMail();
   else if(it.act === 'play') toggleTrack(it.i);
+}
+
+/* ---------------- xerox desk minimap ---------------- */
+const mmBody = $('#mmBody'), mmView = $('#mmView');
+let mmMap = { x0:0, y0:0, s:1, ox:0, oy:0 };
+function buildMinimap(){
+  if(!mmBody) return;
+  mmBody.querySelectorAll('.mm-dot').forEach(n => n.remove());
+  if(tab === 'home') return;
+  const bw = mmBody.clientWidth || 162, bh = mmBody.clientHeight || 80;
+  const pad = 80;
+  const x0 = bounds.x0 - pad, y0 = bounds.y0 - pad;
+  const w = Math.max(200, (bounds.x1 - bounds.x0) + pad * 2);
+  const h = Math.max(200, (bounds.y1 - bounds.y0) + pad * 2);
+  const s = Math.min((bw - 10) / w, (bh - 10) / h);
+  const ox = (bw - w * s) / 2, oy = (bh - h * s) / 2;
+  mmMap = { x0, y0, s, ox, oy };
+  const frag = document.createDocumentFragment();
+  world.querySelectorAll('.print').forEach(p => {
+    const px = parseFloat(p.style.getPropertyValue('--x')) || 0;
+    const py = parseFloat(p.style.getPropertyValue('--y')) || 0;
+    const pw = parseFloat(p.style.width) || p.offsetWidth || 260;
+    const ph = p.offsetHeight || 190;
+    const dot = document.createElement('i');
+    dot.className = 'mm-dot';
+    dot.style.left = (ox + (px - x0) * s).toFixed(1) + 'px';
+    dot.style.top = (oy + (py - y0) * s).toFixed(1) + 'px';
+    dot.style.width = Math.max(3, pw * s).toFixed(1) + 'px';
+    dot.style.height = Math.max(3, ph * s).toFixed(1) + 'px';
+    frag.appendChild(dot);
+  });
+  mmBody.insertBefore(frag, mmView);
+  updateMinimapView();
+}
+function updateMinimapView(){
+  if(!mmView || tab === 'home') return;
+  const dw = desk.clientWidth || innerWidth, dh = desk.clientHeight || innerHeight;
+  const vx0 = -cam.x / cam.s, vy0 = -cam.y / cam.s, vw = dw / cam.s, vh = dh / cam.s;
+  mmView.style.left = (mmMap.ox + (vx0 - mmMap.x0) * mmMap.s).toFixed(1) + 'px';
+  mmView.style.top = (mmMap.oy + (vy0 - mmMap.y0) * mmMap.s).toFixed(1) + 'px';
+  mmView.style.width = Math.max(10, vw * mmMap.s).toFixed(1) + 'px';
+  mmView.style.height = Math.max(8, vh * mmMap.s).toFixed(1) + 'px';
+}
+if(mmBody){
+  let mmDrag = false;
+  const mmJump = e => {
+    const r = mmBody.getBoundingClientRect();
+    const wx = mmMap.x0 + (e.clientX - r.left - mmMap.ox) / mmMap.s;
+    const wy = mmMap.y0 + (e.clientY - r.top - mmMap.oy) / mmMap.s;
+    world.classList.remove('fly');
+    cam.x = desk.clientWidth / 2 - wx * cam.s;
+    cam.y = desk.clientHeight / 2 - wy * cam.s;
+    applyCam();
+  };
+  mmBody.addEventListener('pointerdown', e => {
+    if(e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    mmDrag = true; mmBody.setPointerCapture(e.pointerId); mmJump(e);
+  });
+  mmBody.addEventListener('pointermove', e => { if(mmDrag) mmJump(e); });
+  mmBody.addEventListener('pointerup', () => { mmDrag = false; });
+  mmBody.addEventListener('pointercancel', () => { mmDrag = false; });
+}
+
+/* ---------------- custom ink crosshair + magnetic red crop brackets ---------------- */
+const inkCur = $('#inkCursor'), inkCurLbl = $('#inkCurLbl'), magCrop = $('#magCrop');
+function hideInkUI(){ if(inkCur) inkCur.classList.remove('on'); if(magCrop) magCrop.classList.remove('on'); }
+if(matchMedia('(pointer:fine)').matches && inkCur && magCrop){
+  document.body.classList.add('has-ink-cur');
+  let lastCard = null;
+  document.addEventListener('pointermove', e => {
+    const overChrome = !lb.hidden || tab === 'home' || e.target.closest('.head,#stack,#minimap,#home,.lb');
+    if(overChrome){ hideInkUI(); lastCard = null; return; }
+    inkCur.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
+    inkCur.classList.add('on');
+    const card = !drag ? e.target.closest('.desk .print') : null;
+    if(card){
+      const it = REG[+card.dataset.k];
+      const act = it ? it.act : 'none';
+      const r = card.getBoundingClientRect();
+      magCrop.style.transform = `translate3d(${r.left.toFixed(1)}px,${r.top.toFixed(1)}px,0)`;
+      magCrop.style.width = r.width.toFixed(1) + 'px';
+      magCrop.style.height = r.height.toFixed(1) + 'px';
+      magCrop.classList.add('on');
+      if(card !== lastCard){
+        inkCurLbl.textContent = act === 'play' ? 'PLAY ♪' : act === 'link' ? 'LINK ↗' : act === 'copy' ? 'COPY' : act === 'lb' ? 'OPEN ↗' : 'DRAG';
+        inkCur.classList.toggle('open-mode', act !== 'none');
+        lastCard = card;
+      }
+    } else {
+      magCrop.classList.remove('on');
+      if(lastCard !== null){ inkCurLbl.textContent = 'DRAG'; inkCur.classList.remove('open-mode'); lastCard = null; }
+    }
+  });
+  document.addEventListener('pointerdown', () => { inkCur.classList.add('down'); magCrop.classList.remove('on'); });
+  document.addEventListener('pointerup', () => inkCur.classList.remove('down'));
+  document.addEventListener('pointercancel', () => inkCur.classList.remove('down'));
+  document.addEventListener('pointerleave', hideInkUI);
+  desk.addEventListener('wheel', () => magCrop.classList.remove('on'), { passive:true });
 }
 
 /* ---------------- layout helpers ---------------- */
@@ -907,7 +1061,7 @@ function updateSigils(t){
 }
 let firstCluster = null;
 function buildDesk(focus){
-  stopAudio();
+  stopAudio(); hideInkUI();
   world.innerHTML = ''; REG = []; clusters = {}; delay = 0;
   document.body.classList.toggle('on-home', tab === 'home');
   updateSigils(tab);
@@ -922,7 +1076,7 @@ function buildDesk(focus){
   requestAnimationFrame(() => {
     const c = clusters[focus || out.first] || clusters[out.first];
     if(c) flyTo(c.x0 - 40, c.y0 - 40, c.x1 + 40, c.y1 + 40, 40);
-    world.classList.remove('fly'); applyCam();
+    world.classList.remove('fly'); buildMinimap(); applyCam();
     if(focus) setTimeout(() => focusCluster(focus), 60);
   });
 }
@@ -987,13 +1141,37 @@ function renderHome(){
     </div>`);
   el.hidden = false;
   $('#toWork').addEventListener('click', () => go('design'));
-  $('#aboutVitiligo').addEventListener('click', () => openLb([{ src:'assets/xerox/vitiligo_photo.webp', name:'Vitiligo', sub: lang === 'ru' ? 'маскот' : 'mascot' }], 0));
+  $('#aboutVitiligo').addEventListener('click', e => openLb([{ src:'assets/xerox/vitiligo_photo.webp', name:'Vitiligo', sub: lang === 'ru' ? 'маскот' : 'mascot' }], 0, e.currentTarget));
 }
 
-/* ---------------- lightbox (directional slide + 3D OrbitControls + close shutter) ---------------- */
+/* ---------------- lightbox (shared-element FLIP + focus-echo + 3D OrbitControls) ---------------- */
 const lb = $('#lb');
-let lbGal = [], lbI = 0;
-function openLb(gal, i){ lbGal = gal; lbI = i; lb.classList.remove('closing'); showLb(0); lb.hidden = false; $('#lbX').focus(); }
+let lbGal = [], lbI = 0, lbOriginEl = null;
+function openLb(gal, i, originEl = null){
+  lbGal = gal; lbI = i; lbOriginEl = originEl;
+  hideInkUI();
+  lb.classList.remove('closing');
+  showLb(0);
+  const from = (!reduced && originEl && originEl.isConnected) ? originEl.getBoundingClientRect() : null;
+  lb.hidden = false;
+  $('#lbX').focus();
+  if(from && from.width > 10){
+    requestAnimationFrame(() => {
+      const fig = lb.querySelector('figure');
+      if(!fig) return;
+      const to = fig.getBoundingClientRect();
+      if(to.width < 10 || to.height < 10) return;
+      const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
+      const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+      const sx = Math.max(.14, from.width / to.width);
+      const sy = Math.max(.14, from.height / to.height);
+      fig.animate([
+        { transform:`translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${sx.toFixed(3)},${sy.toFixed(3)})`, opacity:.5, boxShadow:'0 -14px 0 rgba(0,0,0,.22), 0 14px 0 rgba(196,0,22,.18)' },
+        { transform:'none', opacity:1, boxShadow:'10px 10px 0 #000' }
+      ], { duration:280, easing:'cubic-bezier(0.23,1,0.32,1)' });
+    });
+  }
+}
 function showLb(dir = 0){
   const g = lbGal[lbI], m = $('#lbMedia');
   m.classList.remove('slide-next','slide-prev');
@@ -1013,7 +1191,25 @@ function stepLb(d){ lbI = (lbI + d + lbGal.length) % lbGal.length; showLb(d); }
 function closeLb(){
   if(lb.hidden || lb.classList.contains('closing')) return;
   lb.classList.add('closing');
-  setTimeout(() => { lb.hidden = true; lb.classList.remove('closing'); $('#lbMedia').innerHTML = ''; }, 160);
+  const finish = () => { lb.hidden = true; lb.classList.remove('closing'); $('#lbMedia').innerHTML = ''; lbOriginEl = null; };
+  if(!reduced && lbOriginEl && lbOriginEl.isConnected){
+    const fig = lb.querySelector('figure');
+    const from = fig ? fig.getBoundingClientRect() : null;
+    const to = lbOriginEl.getBoundingClientRect();
+    if(fig && from && from.width > 10 && to.width > 10){
+      const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+      const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+      const sx = Math.max(.14, to.width / from.width);
+      const sy = Math.max(.14, to.height / from.height);
+      const anim = fig.animate([
+        { transform:'none', opacity:1, boxShadow:'10px 10px 0 #000' },
+        { transform:`translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${sx.toFixed(3)},${sy.toFixed(3)})`, opacity:.15, boxShadow:'0 -12px 0 rgba(0,0,0,.18), 0 12px 0 rgba(196,0,22,.16)' }
+      ], { duration:200, easing:'cubic-bezier(0.23,1,0.32,1)', fill:'forwards' });
+      anim.onfinish = () => { anim.cancel(); finish(); };
+      return;
+    }
+  }
+  setTimeout(finish, 160);
 }
 $('#lbX').addEventListener('click', closeLb);
 $('#lbPrev').addEventListener('click', () => stepLb(-1));
