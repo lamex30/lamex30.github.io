@@ -6,9 +6,9 @@
 <meta name="description" content="LAMEX SWAHG — портфолио: дизайн, вайбкод-сайты, музыка, 3D, видео, персонажи.">
 <meta name="theme-color" content="#FFFFFF">
 <title>LAMEX SWAHG</title>
-<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
-<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,600;1,700&family=Fira+Code:wght@400;700&family=Marck+Script&family=PT+Mono&display=swap">
@@ -867,7 +867,7 @@ const BUILD = {
       { cls:'note red eden-card', act:{ act:'link', url: TG }, x:0, y:90, r:-1.5, w:460,
         inner:`<div class="eden-txt"><span class="big">Telegram</span>@lamex30 — ${L ? 'самый быстрый способ написать по заказу' : 'the fastest way to reach me'}<br><span class="go">${T[lang].open}</span></div><img class="eden-sil" src="assets/xerox/vitiligo_sil.png" alt="">` },
       { cls:'note ink', act:{ act:'copy' }, x:500, y:90, r:1.5, w:360,
-        inner:`<span class="big">E-mail</span>${MAIL}<br><span class="go">${T[lang].copy}</span><img src="assets/xerox/swag_px.png" alt="#lxSWAHG" style="height:20px;width:auto;image-rendering:pixelated;margin-top:16px;filter:invert(1)">` }
+        inner:`<span class="big">E-mail</span>${MAIL}<br><span class="go">${T[lang].copy}</span><img src="assets/xerox/swag_px.png?v=2" alt="#lxSWAHG" style="height:20px;width:auto;image-rendering:pixelated;margin-top:16px;filter:invert(1)">` }
     ];
     let html = '', feed = '';
     cards.forEach(c => { const k = reg(c.act); html += sheetHTML({ k, c:'connect', cls:c.cls, x:c.x, y:c.y, r:c.r, w:c.w, inner:c.inner }); feed += feedPrint(k, c.inner, c.cls, 0); });
@@ -938,7 +938,7 @@ function renderHome(){
       <p class="about-script">${a.script}</p>
       <h1 class="about-hi"><span>LAMEX</span> SWAHG</h1>
       <div class="about-brand-row">
-        <img class="about-swag-px" src="assets/xerox/swag_px.png" alt="#lxSWAHG">
+        <img class="about-swag-px" src="assets/xerox/swag_px.png?v=2" alt="#lxSWAHG">
         <img class="about-smiley-mini" src="assets/xerox/lx_smiley.gif" alt="">
       </div>
       <p class="about-p">${a.p1}</p>
