@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="assets/icons/icon-180.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,600;1,700&family=Fira+Code:wght@400;700&family=Marck+Script&family=PT+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,600;1,700&family=Fira+Code:wght@400;700&family=Jost:wght@450&family=Marck+Script&family=PT+Mono&display=swap">
 <style>
 /* LAMEX SWAHG — Raw Gritty Xerox Zine + Stretched Serif + 3D Vitiligo */
 :root{
@@ -23,6 +23,7 @@
   --red:#A80012;
   --red-hi:#C40016;
   --f-serif:"Cormorant Garamond",Georgia,serif;
+  --f-indigo:"Jost",system-ui,sans-serif;
   --f-script:"Marck Script",cursive;
   --f-code:"Fira Code",ui-monospace,Menlo,monospace;
   --f-mono:"PT Mono",ui-monospace,Menlo,monospace;
@@ -247,21 +248,29 @@ button{font:inherit;color:inherit;cursor:pointer}
 .about-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
 .cta{border:2.5px solid var(--ink);background:var(--ink);color:#fff;font:700 14px/1 var(--f-code);text-transform:uppercase;padding:14px 24px;box-shadow:6px 6px 0 var(--red);transition:transform .14s,box-shadow .14s,background .12s}
 .cta:hover{background:var(--red);color:#fff;box-shadow:0 -6px 0 rgba(0,0,0,.16),6px 6px 0 var(--ink);transform:translate(-2px,-2px)}
-/* Hand-scrawled crimson red ink slogan in the gap between About text & Vitiligo photo */
-.ink-slogan{
-  position:absolute;left:47%;top:18%;z-index:5;pointer-events:none;
-  transform:translate(-50%,0) rotate(-13deg) skewX(-9deg);
-  font:400 clamp(30px,3.4vw,52px)/.86 var(--f-script);
-  color:var(--red);
-  letter-spacing:.02em;
-  text-align:center;
-  white-space:nowrap;
-  filter:url(#xeroxEdge);
-  text-shadow:0 0 2.5px rgba(168,0,18,.42),1px -2px 0 rgba(168,0,18,.22),-2px 2px 0 rgba(168,0,18,.16);
+/* Organic Indigo ink-bleed interactive typography (press & hold spring) */
+.indigo-word{
+  display:inline-flex;align-items:baseline;
+  font-family:var(--f-indigo);font-weight:450;
+  letter-spacing:.06em;line-height:1;text-transform:uppercase;white-space:nowrap;
+  will-change:filter,transform;
+  padding:10px 12px;margin:-10px -12px;
+  cursor:pointer;touch-action:manipulation;
 }
-.ink-slogan span{display:block}
-.ink-slogan span:first-child{transform:translateX(-12px) rotate(-2deg)}
-.ink-slogan span:last-child{transform:translateX(18px) rotate(3deg);font-size:1.18em}
+.indigo-word i{font-style:normal;display:inline-block}
+
+/* Interactive Indigo ink-bleed slogan in the gap between About text & Vitiligo photo */
+.ink-slogan{
+  position:absolute;left:51%;top:15%;z-index:8;pointer-events:auto;
+  transform:translate(-50%,0) rotate(-9deg);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  margin:0;text-align:center;user-select:none;
+}
+.ink-slogan .sl-line{display:flex;align-items:baseline;justify-content:center;gap:14px;white-space:nowrap}
+.ink-slogan .sl-line:first-child{transform:translateX(-10px) rotate(-1.5deg)}
+.ink-slogan .sl-line:last-child{transform:translateX(14px) rotate(2deg)}
+.ink-slogan .indigo-word{font-size:clamp(22px,2.45vw,38px);color:var(--ink)}
+.ink-slogan .indigo-word.sl-accent{color:var(--red);font-size:clamp(27px,3vw,46px)}
 
 /* 3D Vitiligo Card + Spec */
 .about-desk{position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:16px}
@@ -287,7 +296,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 @media (max-width:920px){
   .about{grid-template-columns:1fr;align-items:start}
-  .ink-slogan{position:relative;left:auto;top:auto;transform:rotate(-5deg) skewX(-6deg);margin:4px 0 -8px}
+  .ink-slogan{position:relative;left:auto;top:auto;transform:rotate(-4deg);margin:8px 0 2px}
   .about-desk{align-items:stretch;padding:10px 4px 40px}
   .about-mascot,.about-spec{width:100%;margin-top:0}
   .about-mascot .vit-tag{left:8px;top:12px}
@@ -324,7 +333,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pre-reveal{display:flex;flex-direction:column;align-items:center;gap:18px;clip-path:inset(0 0 calc(100% - var(--p,0%)) 0)}
 .pre-banner{width:min(400px,100%);height:auto;display:block}
 .pre-smiley{width:84px;height:84px;display:block}
-.pre-slogan{font:700 22px/1 var(--f-serif);letter-spacing:.02em;color:var(--red);text-transform:uppercase;transform:scaleY(1.4)}
+.pre-slogan{font:450 21px/1 var(--f-indigo);letter-spacing:.07em;color:var(--red);text-transform:uppercase;filter:url(#indigoStamp)}
 .pre-scanbar{position:absolute;left:0;right:0;top:var(--p,0%);height:10px;background:linear-gradient(to bottom,#000 0 4px,var(--red-hi) 4px 10px);pointer-events:none}
 .pre-foot{display:flex;justify-content:space-between;margin-top:14px;font:700 11px/1 var(--f-code);color:var(--ink-2);text-transform:uppercase}
 body.loading{overflow:hidden}
@@ -337,7 +346,7 @@ body.loading{overflow:hidden}
 .print .cap b{display:block;font:700 17px/1.1 var(--f-serif);color:var(--ink);margin-bottom:4px;text-transform:uppercase;letter-spacing:.02em}
 .print .cap b i{font-style:normal;color:var(--red)}
 .print .cap .sale{display:block;width:max-content;max-width:100%;margin-top:7px;background:var(--red);color:#fff;font:700 11px/1.3 var(--f-code);padding:4px 7px}
-.print.note a,.print.note .big{display:block;font:700 28px/.95 var(--f-serif);letter-spacing:-.02em;text-transform:uppercase;margin-bottom:10px;color:#fff;text-decoration:none;transform:scaleY(1.45);transform-origin:left}
+.print.note a,.print.note .big{display:flex;width:fit-content;font:450 26px/1 var(--f-indigo);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;color:#fff;text-decoration:none}
 .print.note .go{display:inline-block;margin-top:12px;border:2px solid #000;background:#000;color:#fff;padding:7px 12px;font:700 12px/1 var(--f-code);text-transform:uppercase}
 .print.note:hover .go{background:#fff;color:#000}
 .print.red{background:var(--red);color:#fff;border-color:var(--ink)}
@@ -440,13 +449,13 @@ body.loading{overflow:hidden}
 .ink-stamp img.st-sm{width:54px;height:54px;display:block;mix-blend-mode:multiply}
 .ink-stamp img.st-px{height:20px;width:auto;display:block;image-rendering:pixelated;mix-blend-mode:multiply}
 .ink-stamp .st-box{
-  display:inline-block;padding:4px 9px;border:2.5px solid var(--ink);
-  font:700 12px/1 var(--f-code);letter-spacing:.12em;text-transform:uppercase;
-  color:var(--ink);background:transparent;filter:url(#xeroxEdge);
+  display:inline-block;padding:5px 10px;border:2.5px solid var(--ink);
+  font:450 15px/1 var(--f-indigo);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink);background:transparent;filter:url(#indigoStamp);
 }
 .ink-stamp .st-box.red{border-color:var(--red-hi);color:var(--red-hi)}
 .ink-stamp .st-script{
-  font:400 28px/1 var(--f-script);color:var(--red);filter:url(#xeroxEdge);white-space:nowrap;
+  font:450 22px/1 var(--f-indigo);letter-spacing:.07em;text-transform:uppercase;color:var(--red);filter:url(#indigoStamp);white-space:nowrap;
 }
 
 /* 3. Dry-Brush Drag Smear (1-bit toner scratches on fast fling, zero blur) */
@@ -481,6 +490,7 @@ body.loading{overflow:hidden}
 }
 .uv-note.code{font:700 13px/1.2 var(--f-code);letter-spacing:.14em;text-transform:uppercase;padding:3px 7px;border:1.5px solid var(--red-hi);background:rgba(255,255,255,.92)}
 .uv-note.script{font:400 32px/1 var(--f-script);color:var(--red)}
+.uv-note.indigo{font:450 28px/1 var(--f-indigo);letter-spacing:.07em;text-transform:uppercase;color:var(--red);filter:url(#indigoStamp)}
 .uv-note.big{font:700 42px/.9 var(--f-serif);letter-spacing:-.03em;text-transform:uppercase;color:var(--ink)}
 .uv-note.big i{font-style:normal;color:var(--red-hi)}
 .uv-note img{width:68px;height:68px;display:block;opacity:.9}
@@ -514,14 +524,27 @@ body.loading{overflow:hidden}
 <img class="sigil-ink sigil-ink-bl" id="sigilBL" src="assets/xerox/sigil_ink.png" alt="" aria-hidden="true">
 <div class="page-wipe" id="pageWipe" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="xeroxEdge">
-    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" result="n"/>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>
-  <filter id="dotBleed">
-    <feTurbulence type="fractalNoise" baseFrequency="0.14" numOctaves="2" result="dn"/>
-    <feDisplacementMap in="SourceGraphic" in2="dn" scale="1.7" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>
+  <defs id="indigoDefs">
+    <filter id="xeroxEdge">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="dotBleed">
+      <feTurbulence type="fractalNoise" baseFrequency="0.14" numOctaves="2" result="dn"/>
+      <feDisplacementMap in="SourceGraphic" in2="dn" scale="1.7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="indigoStamp" x="-25%" y="-35%" width="150%" height="170%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045 0.055" numOctaves="2" seed="19" result="tr"/>
+      <feDisplacementMap in="SourceGraphic" in2="tr" scale="1.7" xChannelSelector="R" yChannelSelector="G" result="wp"/>
+      <feGaussianBlur in="wp" stdDeviation="0.55" result="b"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="29" result="pl"/>
+      <feColorMatrix in="pl" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.58 0.66" result="pa"/>
+      <feComposite in="b" in2="pa" operator="in" result="pd"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" seed="7" result="gr"/>
+      <feDisplacementMap in="pd" in2="gr" scale="0.95" xChannelSelector="R" yChannelSelector="G" result="g"/>
+      <feComponentTransfer in="g"><feFuncA type="linear" slope="6.0" intercept="-1.95"/></feComponentTransfer>
+    </filter>
+  </defs>
 </svg>
 
 <header class="head">
@@ -542,7 +565,7 @@ body.loading{overflow:hidden}
   <div class="world" id="world"></div>
 </div>
 <p class="hint" id="hint"></p>
-<button class="home" id="home" type="button">↩ Вернуться к работам</button>
+<button class="home" id="home" type="button"><span class="indigo-word" data-indigo="light">↩ Вернуться к работам</span></button>
 <div class="minimap" id="minimap" aria-hidden="true">
   <div class="mm-head"><span>DESK MAP</span><span>CLICK</span></div>
   <div class="mm-body" id="mmBody"><div class="mm-view" id="mmView"></div></div>
@@ -562,7 +585,7 @@ body.loading{overflow:hidden}
     <div class="pre-reveal" id="preReveal">
       <img class="pre-banner" src="assets/xerox/lx_swahg_banner.png" alt="LAMEX SWAHG">
       <img class="pre-smiley" src="assets/xerox/lx_smiley.gif" alt="">
-      <div class="pre-slogan">ДАЖЕ В КРИЗИС ЕСТЬ СВЭГ</div>
+      <div class="pre-slogan">ДАЖЕ В КРИЗИС ЕСТЬ #SWAHG</div>
     </div>
     <div class="pre-scanbar" id="preBar"></div>
     <div class="pre-foot">
@@ -857,7 +880,7 @@ const STAMPS = [
   () => `<img class="st-px" src="assets/xerox/swag_px.png?v=2" alt="">`,
   () => `<span class="st-box red">SWAHG // OK</span>`,
   () => `<span class="st-box">XEROX 1-BIT</span>`,
-  () => `<span class="st-script">* lamex *</span>`
+  () => `<span class="st-script">#SWAHG</span>`
 ];
 let stampIdx = 0;
 desk.addEventListener('dblclick', e => {
@@ -883,7 +906,7 @@ const UV_ITEMS = [
   { cls:'big', html:'4L13N <i>C0NN3CT</i>' },
   { cls:'script', html:'vitiligo was here' },
   { cls:'code', html:'// NO AI SLOP' },
-  { cls:'script', html:'даже в кризис есть свэг' },
+  { cls:'indigo', html:'даже в кризис есть #SWAHG' },
   { cls:'code', html:'#lxSWAHG // 1-BIT XEROX' },
   { cls:'big', html:'COPY <i>01</i>' },
   { cls:'code', html:'BLENDER · AE · PS · DAW' },
@@ -1260,6 +1283,8 @@ function buildDesk(focus){
   const out = BUILD[tab](rnd(11 + tab.length));
   world.innerHTML = U(out.html);
   $('#feed').innerHTML = U(out.feed);
+  mountIndigoWords(world);
+  mountIndigoWords($('#feed'));
   if(window.mountVitiligo3D) window.mountVitiligo3D();
   firstCluster = out.first;
   requestAnimationFrame(() => {
@@ -1296,13 +1321,16 @@ function copyMail(){
 /* ---------------- home: about me (Xerox + Vitiligo) ---------------- */
 const ABOUT = {
   ru:{ script:'im just a multi-tool', p1:'Меня зовут Илья — для творческих работ я Lamex. Мне 17, я из России, но горизонт вижу шире одной точки на карте.', p2:'Работаю мультитулом: персонажи, 3D, видео, дизайн, музыка, вайбкод-сайты — не держусь одного направления, а перехожу между ними по задаче. Профессионально работаю с ИИ: я раскладываю задачу на большие, подробные промпты и строю огромные пайплайны для качественного результата.',
-    facts:[['Имя','Илья (Lamex)'],['Возраст','17'],['Локация','Россия'],['Софт','Blender, After Effects, Photoshop, DAW, ИИ'],['Формат','арт · 3D · видео · дизайн · музыка']], cta:'Смотреть работы', slogan:'ДАЖЕ В КРИЗИС ЕСТЬ СВЭГ', spec:'spec.txt', mascot:'vitiligo / mascot' },
+    facts:[['Имя','Илья (Lamex)'],['Возраст','17'],['Локация','Россия'],['Софт','Blender, After Effects, Photoshop, DAW, ИИ'],['Формат','арт · 3D · видео · дизайн · музыка']], cta:'Смотреть работы', slogan:'ДАЖЕ В КРИЗИС ЕСТЬ #SWAHG', spec:'spec.txt', mascot:'vitiligo / mascot' },
   en:{ script:'im just a multi-tool', p1:"My name is Ilya — for creative work I go by Lamex. I'm 17, from Russia, but my horizons reach further than one point on the map.", p2:"I work as a multi-tool: characters, 3D, video, design, music, vibe-coded sites — I don't stick to one direction, I switch between them depending on the task. I work with AI professionally: I break tasks down into long, detailed prompts and build massive pipelines for high-quality results.",
-    facts:[['Name','Ilya (Lamex)'],['Age','17'],['Location','Russia'],['Tools','Blender, After Effects, Photoshop, DAW, AI'],['Format','art · 3D · video · design · music']], cta:'See the work', slogan:'EVEN IN A CRISIS THERE IS SWAHG', spec:'spec.txt', mascot:'vitiligo / mascot' }
+    facts:[['Name','Ilya (Lamex)'],['Age','17'],['Location','Russia'],['Tools','Blender, After Effects, Photoshop, DAW, AI'],['Format','art · 3D · video · design · music']], cta:'See the work', slogan:'EVEN IN A CRISIS THERE IS #SWAHG', spec:'spec.txt', mascot:'vitiligo / mascot' }
 };
 function renderHome(){
   const a = ABOUT[lang], el = $('#about');
-  const sl = lang === 'ru' ? ['даже в кризис', 'есть свэг'] : ['even in a crisis', 'there is swahg'];
+  const sl = lang === 'ru'
+    ? [['даже','в','кризис'], ['есть','#SWAHG']]
+    : [['even','in','a','crisis'], ['there','is','#SWAHG']];
+  const slHTML = sl.map(line => `<span class="sl-line">${line.map(w => `<span class="indigo-word${w.startsWith('#') ? ' sl-accent' : ''}">${w}</span>`).join('')}</span>`).join('');
   el.innerHTML = U(`
     <div class="about-text">
       <p class="about-script">${a.script}</p>
@@ -1314,10 +1342,10 @@ function renderHome(){
       <p class="about-p">${a.p1}</p>
       <p class="about-p">${a.p2}</p>
       <div class="about-actions">
-        <button type="button" class="cta" id="toWork">${a.cta} →</button>
+        <button type="button" class="cta" id="toWork"><span class="indigo-word" data-indigo="light">${a.cta} →</span></button>
       </div>
     </div>
-    <p class="ink-slogan" aria-hidden="true"><span>${sl[0]}</span><span>${sl[1]}</span></p>
+    <p class="ink-slogan" aria-label="${a.slogan}">${slHTML}</p>
     <div class="about-desk">
       <figure class="print about-mascot" id="aboutVitiligo" tabindex="0">
         <span class="vit-tag">${a.mascot}</span>
@@ -1329,6 +1357,7 @@ function renderHome(){
       </div>
     </div>`);
   el.hidden = false;
+  mountIndigoWords(el);
   $('#toWork').addEventListener('click', () => go('design'));
   $('#aboutVitiligo').addEventListener('click', e => openLb([{ src:'assets/xerox/vitiligo_photo.webp', name:'Vitiligo', sub: lang === 'ru' ? 'маскот' : 'mascot' }], 0, e.currentTarget));
 }
@@ -1409,13 +1438,163 @@ addEventListener('keydown', e => {
   if(!lb.hidden && lbGal.length > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) stepLb(e.key === 'ArrowLeft' ? -1 : 1);
 });
 
+/* ---------------- Indigo organic ink-bleed + Android 16/17 press-and-hold spring ---------------- */
+const indigoDefs = $('#indigoDefs');
+const indigoNodes = new Map();
+let indigoUid = 0, indigoRaf = 0, indigoLastTs = 0;
+
+function applyIndigoState(node){
+  const clamped = Math.max(-0.10, Math.min(1.16, node.val));
+  const pos = Math.max(0, clamped);
+  const s = node.s;
+  const maxP = node.isLight ? 0.62 : 0.94;
+  const eff = pos * maxP;
+
+  const tremorScale = (5.0 + eff * 3.2) * s;
+  const blurR = (1.55 + eff * 5.6) * s;
+  const poolSlope = 0.55 + eff * 0.48;
+  const poolOff = 0.68 - eff * 0.22;
+  const grainScale = (2.5 + eff * 3.1) * s;
+  const slope = 6.0 + eff * 1.75;
+  const intercept = -2.0 + eff * 1.48;
+
+  const scX = 1 + clamped * 0.015;
+  const scY = 1 + clamped * 0.032;
+  node.el.style.transform = `scale(${scX.toFixed(4)},${scY.toFixed(4)})`;
+  node.tremor.setAttribute('scale', Math.max(0.55, tremorScale).toFixed(2));
+  node.blur.setAttribute('stdDeviation', Math.max(0.28, blurR).toFixed(2));
+  node.poolCM.setAttribute('values', `0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${poolSlope.toFixed(2)} ${poolOff.toFixed(2)}`);
+  node.grain.setAttribute('scale', Math.max(0.45, grainScale).toFixed(2));
+  node.funcA.setAttribute('slope', slope.toFixed(2));
+  node.funcA.setAttribute('intercept', intercept.toFixed(2));
+}
+
+function tickIndigo(ts){
+  const dt = indigoLastTs ? Math.min(0.032, (ts - indigoLastTs) / 1000) : 1 / 60;
+  indigoLastTs = ts;
+  let active = false;
+  const stiffness = 360, damping = 17;
+  indigoNodes.forEach((n, el) => {
+    if(!el.isConnected){ n.filter.remove(); indigoNodes.delete(el); return; }
+    if(reduced){
+      if(n.val !== n.target){ n.val = n.target; n.vel = 0; applyIndigoState(n); }
+      return;
+    }
+    const diff = n.target - n.val;
+    if(Math.abs(diff) > 0.002 || Math.abs(n.vel) > 0.002){
+      const steps = 2, h = dt / steps;
+      for(let k = 0; k < steps; k++){
+        const force = (n.target - n.val) * stiffness - n.vel * damping;
+        n.vel += force * h;
+        n.val += n.vel * h;
+      }
+      applyIndigoState(n);
+      active = true;
+    } else if(n.val !== n.target){
+      n.val = n.target; n.vel = 0; applyIndigoState(n);
+    }
+  });
+  if(active) indigoRaf = requestAnimationFrame(tickIndigo);
+  else { indigoRaf = 0; indigoLastTs = 0; }
+}
+
+function wakeIndigo(){
+  if(!indigoRaf){ indigoLastTs = 0; indigoRaf = requestAnimationFrame(tickIndigo); }
+}
+
+function jitterIndigoLetters(el, seed){
+  let s = seed;
+  const r = () => { s = (s * 16807) % 2147483647; return (s / 2147483647) - 0.5; };
+  const txt = el.textContent;
+  el.textContent = '';
+  for(const ch of txt){
+    if(ch === ' '){
+      const sp = document.createElement('span');
+      sp.style.display = 'inline-block';
+      sp.style.width = '0.32em';
+      el.appendChild(sp);
+      continue;
+    }
+    const i = document.createElement('i');
+    i.textContent = ch;
+    const dy = (r() * 1.8).toFixed(2);
+    const rot = (r() * 2.3).toFixed(2);
+    const sx = (1 + r() * 0.04).toFixed(3);
+    const sy = (1 + r() * 0.05).toFixed(3);
+    i.style.transform = `translateY(${dy}px) rotate(${rot}deg) scale(${sx},${sy})`;
+    el.appendChild(i);
+  }
+}
+
+function mountIndigoWords(root = document){
+  if(!indigoDefs) return;
+  // Prune detached SVG filters
+  indigoNodes.forEach((n, el) => {
+    if(!el.isConnected){ n.filter.remove(); indigoNodes.delete(el); }
+  });
+  // Promote note card headings to interactive Indigo words
+  root.querySelectorAll('.print.note .big:not(.indigo-word)').forEach(el => {
+    el.classList.add('indigo-word');
+    if(!el.closest('.white-note')) el.dataset.indigo = 'light';
+  });
+  root.querySelectorAll('.indigo-word').forEach(el => {
+    if(indigoNodes.has(el)) return;
+    const uid = ++indigoUid;
+    const fid = `indigo-f-${uid}`;
+    const seed = uid * 13 + 7;
+    jitterIndigoLetters(el, uid * 31 + 17);
+
+    const f = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
+    f.setAttribute('id', fid);
+    f.setAttribute('x', '-30%'); f.setAttribute('y', '-45%');
+    f.setAttribute('width', '160%'); f.setAttribute('height', '190%');
+    f.setAttribute('color-interpolation-filters', 'sRGB');
+    f.innerHTML = `
+      <feTurbulence type="fractalNoise" baseFrequency="0.032 0.042" numOctaves="2" seed="${seed}" result="tr"/>
+      <feDisplacementMap in="SourceGraphic" in2="tr" scale="3" xChannelSelector="R" yChannelSelector="G" result="wp"/>
+      <feGaussianBlur in="wp" stdDeviation="1" result="b"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.048" numOctaves="3" seed="${seed + 11}" result="pl"/>
+      <feColorMatrix in="pl" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0.68" result="pa"/>
+      <feComposite in="b" in2="pa" operator="in" result="pd"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" seed="${seed + 23}" result="gr"/>
+      <feDisplacementMap in="pd" in2="gr" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="g"/>
+      <feComponentTransfer in="g"><feFuncA type="linear" slope="6.0" intercept="-2.0"/></feComponentTransfer>`;
+    indigoDefs.appendChild(f);
+    el.style.filter = `url(#${fid})`;
+
+    const fs = parseFloat(getComputedStyle(el).fontSize) || 32;
+    const node = {
+      el, filter: f, s: fs / 76,
+      isLight: el.dataset.indigo === 'light',
+      tremor: f.querySelector('feDisplacementMap[result="wp"]'),
+      blur: f.querySelector('feGaussianBlur'),
+      poolCM: f.querySelector('feColorMatrix[result="pa"]'),
+      grain: f.querySelector('feDisplacementMap[result="g"]'),
+      funcA: f.querySelector('feFuncA'),
+      val: 0, vel: 0, target: 0
+    };
+    applyIndigoState(node);
+    indigoNodes.set(el, node);
+
+    const trigger = el.closest('button.cta, button.home, .print.note') || el;
+    const press = e => { if(e.button && e.button !== 0) return; node.target = 1; wakeIndigo(); };
+    const release = () => { if(node.target !== 0){ node.target = 0; wakeIndigo(); } };
+    trigger.addEventListener('pointerdown', press);
+    trigger.addEventListener('pointerup', release);
+    trigger.addEventListener('pointerleave', release);
+    trigger.addEventListener('pointercancel', release);
+  });
+}
+
 /* ---------------- language (with quick Xerox blink) ---------------- */
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
   if(lang === b.dataset.lang) return;
   lang = b.dataset.lang;
   document.querySelectorAll('[data-lang]').forEach(x => x.setAttribute('aria-pressed', x.dataset.lang === lang));
   document.documentElement.lang = lang;
-  $('#home').textContent = T[lang].home; $('#lbX').textContent = T[lang].close;
+  $('#home').innerHTML = `<span class="indigo-word" data-indigo="light">${T[lang].home}</span>`;
+  mountIndigoWords($('#home'));
+  $('#lbX').textContent = T[lang].close;
   document.body.classList.remove('lang-flash'); void document.body.offsetWidth; document.body.classList.add('lang-flash');
   closeStack(); renderTabs(); buildDesk();
 }));
@@ -1475,7 +1654,7 @@ function preload(){
   }
   const fonts = (async () => {
     try{
-      await Promise.all(['700 40px "Cormorant Garamond"','400 24px "Marck Script"','700 14px "Fira Code"','400 14px "PT Mono"'].map(f => document.fonts.load(f)));
+      await Promise.all(['700 40px "Cormorant Garamond"','450 48px "Jost"','400 24px "Marck Script"','700 14px "Fira Code"','400 14px "PT Mono"'].map(f => document.fonts.load(f)));
       await document.fonts.ready;
     }catch(e){}
     got += FONT_W;
@@ -1487,7 +1666,7 @@ function preload(){
     wrap.style.setProperty('--p', '100%'); pct.textContent = '100%';
     file.textContent = 'ok';
     // Ink-bleed lift-off (zero invert!)
-    renderTabs(); buildDesk();
+    renderTabs(); buildDesk(); mountIndigoWords($('#home'));
     pre.classList.add('done');
     setTimeout(() => { pre.remove(); document.body.classList.remove('loading'); }, 580);
   });
