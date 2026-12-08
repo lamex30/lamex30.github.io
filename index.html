@@ -1339,7 +1339,7 @@ const BUILD = {
       { cls:'note ink', act:{ act:'copy' }, x:500, y:90, r:1.5, w:360,
         inner:`<span class="big">E-mail</span>${MAIL}<br><span class="go">${T[lang].copy}</span><img src="assets/xerox/swag_px.png?v=2" alt="#lxSWAHG" style="height:20px;width:auto;image-rendering:pixelated;margin-top:16px;filter:invert(1)">` },
       { cls:'note white-note', act:{ act:'link', url: TGCH }, x:210, y:410, r:-1, w:460,
-        inner:`<span class="big" style="font-size:21px">${L ? 'ОСНОВНОЙ ТЕЛЕГРАМ КАНАЛ' : 'MAIN TELEGRAM CHANNEL'}</span>@lxswahg — ${L ? 'работы, процессы и новости' : 'works, WIPs and updates'}<br><span class="go">${T[lang].open}</span>` }
+        inner:`<span class="big" style="font-size:21px">${L ? 'ОСНОВНОЙ ТЕЛЕГРАМ КАНАЛ' : 'MAIN TELEGRAM CHANNEL'}</span>@lxswahg — ${L ? 'просто стиль' : 'just a style'}<br><span class="go">${T[lang].open}</span>` }
     ];
     let html = '', feed = '';
     cards.forEach(c => { const k = reg(c.act); html += sheetHTML({ k, c:'connect', cls:c.cls, x:c.x, y:c.y, r:c.r, w:c.w, inner:c.inner }); feed += feedPrint(k, c.inner, c.cls, 0); });
