@@ -320,6 +320,11 @@ button{font:inherit;color:inherit;cursor:pointer}
   .feed .print{position:relative;display:block;margin:0 0 22px;transform:none;content-visibility:auto;contain-intrinsic-size:320px 360px}
   .feed .print:hover{transform:none;box-shadow:7px 7px 0 #000}
   .feed .print:hover::after{display:none}
+  .feed-group{margin:0 0 24px}
+  .feed-group .print{margin:0}
+  .feed-extras{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;margin-top:8px}
+  .feed-extras .print.extra{padding:4px;margin:0;contain-intrinsic-size:auto;box-shadow:4px 4px 0 #000}
+  .feed-extras .print.extra img{width:100%;aspect-ratio:1;object-fit:cover}
   .stack{width:calc(100% - 32px);left:16px!important}
 }
 
@@ -1237,8 +1242,7 @@ const BUILD = {
         const kMain = reg({ act:'lb', gal, i: 0 });
         const ex = extra.map((e, j) => ({ e, k: reg({ act:'lb', gal, i: j + 1 }) }));
         const extraW = Math.round(WIDTH[s.id] * .46);
-        secFeed += feedPrint(kMain, imgTag(D + w[0] + '.webp', w[1], w[2]), '', ((r()-.5)*5).toFixed(1))
-          + ex.map(o => feedPrint(o.k, imgTag(D + o.e[0] + '.webp', o.e[1], o.e[2]), 'extra', ((r()-.5)*6).toFixed(1))).join('');
+        secFeed += `<div class="feed-group">${feedPrint(kMain, imgTag(D + w[0] + '.webp', w[1], w[2]) + `<span class="badge">+${ex.length}</span>`, '', ((r()-.5)*5).toFixed(1))}<div class="feed-extras">${ex.map(o => feedPrint(o.k, imgTag(D + o.e[0] + '.webp', o.e[1], o.e[2]), 'extra', ((r()-.5)*6).toFixed(1))).join('')}</div></div>`;
         return { pw: pw + extraW * .75, ph: ph + (ex.length > 2 ? 50 : 0), html:(x, y, rot) => {
           const behind = ex.map((o, j) => sheetHTML({ k:o.k, c:s.id, cls:'extra', x: x + pw - extraW * .55 + j * 16, y: y - 20 + j * (ph / Math.max(3, ex.length)) * .75, r: +((r() - .5) * 26).toFixed(1), w: extraW, tape:false,
             inner: imgTag(D + o.e[0] + '.webp', o.e[1], o.e[2]) })).join('');
@@ -1318,8 +1322,10 @@ const BUILD = {
       const ex = (c.extra || []).map((e, j) => ({ e, k: reg({ act:'lb', gal, i:j + 1 }) }));
       const pw = (c.customSrc ? 320 : 400) * (.92 + r() * .16), extraW = 150;
       const ph = pw * c.h / c.w + 110;
-      feed += `<figure class="print" data-k="${kMain}" style="--r:${((r()-.5)*4).toFixed(1)}deg" tabindex="0"><span class="tape" aria-hidden="true"></span>${imgTag(gal[0].src, c.w, c.h, name)}<div class="cap"><b>${esc(name)}<i>*</i></b>${c[lang]}</div></figure>`
-        + ex.map(o => feedPrint(o.k, imgTag(`assets/characters/extra/${o.e[0]}.webp`, o.e[1], o.e[2], name), 'extra', ((r()-.5)*6).toFixed(1))).join('');
+      const charMain = `<figure class="print" data-k="${kMain}" style="--r:${((r()-.5)*4).toFixed(1)}deg" tabindex="0"><span class="tape" aria-hidden="true"></span>${imgTag(gal[0].src, c.w, c.h, name)}<div class="cap"><b>${esc(name)}<i>*</i></b>${c[lang]}</div>${ex.length ? `<span class="badge">+${ex.length}</span>` : ''}</figure>`;
+      feed += ex.length
+        ? `<div class="feed-group">${charMain}<div class="feed-extras">${ex.map(o => feedPrint(o.k, imgTag(`assets/characters/extra/${o.e[0]}.webp`, o.e[1], o.e[2], name), 'extra', ((r()-.5)*6).toFixed(1))).join('')}</div></div>`
+        : charMain;
       return { pw: pw + (ex.length ? extraW * .75 : 0), ph: ph + (ex.length > 2 ? 60 : 0), html:(x, y, rot) => {
         const behind = ex.map((o, j) => sheetHTML({ k:o.k, c:'chars', cls:'extra', x: x + pw - extraW * .55 + j * 22, y: y - 26 + j * (ph / Math.max(3, ex.length)) * .8, r: +((r() - .5) * 26).toFixed(1), w: extraW, tape:false,
           inner: imgTag(`assets/characters/extra/${o.e[0]}.webp`, o.e[1], o.e[2], name) })).join('');
