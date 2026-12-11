@@ -625,7 +625,7 @@ const TABS = [
 const D = 'assets/design/';
 const WORKS = {
   designPreview:[['previews/neyroset-polgoda',1280,720],['previews/buton-v-den',1280,720],['diverron/10-strategiy',1280,720],['diverron/luchshiy-start',1280,720],['diverron/keysy-20k',1280,720],['diverron/metro-poezd',1280,720],['diverron/karta-ofis',1280,720],['diverron/muzhskoe-zhenskoe',1280,720],['diverron/stroyka',1280,720],['diverron/yagodny-farm',1280,720],['diverron/pshenic',1280,720],['diverron/ccd-planet',1280,720],['diverron/scam',1280,720],['diverron/bespolezno',1280,720]],
-  designInfographic:[['card-smartband',900,1200],['card-sneakers',900,1200],['card-lego',900,1200],['card-ushanka',900,1200],['card-screwdriver',900,1200],['card-sky-toy',900,1200]],
+  designInfographic:[['lamp/card-01-cover',900,1200,[['lamp/card-02-features',900,1200],['lamp/card-03-lifestyle',900,1200],['lamp/card-04-details',900,1200],['lamp/card-05-dimensions',900,1200],['lamp/card-06-cover-square',1000,1000]]],['card-smartband',900,1200],['card-sneakers',900,1200],['card-lego',900,1200],['card-ushanka',900,1200],['card-screwdriver',900,1200],['card-sky-toy',900,1200]],
   designPosters:[['posters/deti-cvety',1672,941],['posters/poster-leyn',1024,1536],['posters/kasse-poster',1024,1536],['benzin-bold',1120,1680],['debian',1188,1680]],
   designCovers:[['covers/treme-o-chao',1680,1680],['covers/desliza',1680,1680],['covers/fall-through-the-floor',1254,1254],['covers/no-sleeppp',1254,1254],['covers/kusaysya-gromche',1254,1254]],
   designEmotes:[['emotes-static/w',954,1000],['emotes-static/angry',1000,559],['emotes-static/clown',1000,1000],['emotes-static/cool',954,1000],['emotes-static/heart',954,1000]]
@@ -1223,12 +1223,31 @@ const BUILD = {
     const WIDTH = { designPreview:330, designInfographic:250, designPosters:280, designCovers:280, designEmotes:200 };
     let feed = '';
     const groups = t.sub.map(s => {
-      const list = WORKS[s.id], gal = list.map(w => ({ src: D + w[0] + '.webp', sub: '/' + s[lang] }));
-      feed += feedSec(s.id, s[lang], list.map((w, i) => feedPrint(reg({ act:'lb', gal, i }), imgTag(D + w[0] + '.webp', w[1], w[2]), '', ((r()-.5)*5).toFixed(1))).join(''));
-      return { id: s.id, title: s[lang], meta: `${list.length} ${T[lang].pcs}`, items: list.map((w, i) => {
-        const pw = WIDTH[s.id] * (.86 + r() * .3), k = reg({ act:'lb', gal, i });
-        return { pw, ph: pw * w[2] / w[1] + 24, html:(x, y, rot, pw) => sheetHTML({ k, c:s.id, x, y, r:rot, w:pw, inner: imgTag(D + w[0] + '.webp', w[1], w[2]) }) };
-      }) };
+      const list = WORKS[s.id], singles = list.filter(w => !w[3]);
+      const singleGal = singles.map(w => ({ src: D + w[0] + '.webp', sub: '/' + s[lang] }));
+      let singleIdx = 0, secFeed = '';
+      const items = list.map(w => {
+        const extra = w[3], pw = WIDTH[s.id] * (.86 + r() * .3), ph = pw * w[2] / w[1] + 24;
+        if(!extra){
+          const k = reg({ act:'lb', gal: singleGal, i: singleIdx++ });
+          secFeed += feedPrint(k, imgTag(D + w[0] + '.webp', w[1], w[2]), '', ((r()-.5)*5).toFixed(1));
+          return { pw, ph, html:(x, y, rot, pw) => sheetHTML({ k, c:s.id, x, y, r:rot, w:pw, inner: imgTag(D + w[0] + '.webp', w[1], w[2]) }) };
+        }
+        const gal = [{ src: D + w[0] + '.webp', sub: '/' + s[lang] }, ...extra.map(e => ({ src: D + e[0] + '.webp', sub: '/' + s[lang] }))];
+        const kMain = reg({ act:'lb', gal, i: 0 });
+        const ex = extra.map((e, j) => ({ e, k: reg({ act:'lb', gal, i: j + 1 }) }));
+        const extraW = Math.round(WIDTH[s.id] * .46);
+        secFeed += feedPrint(kMain, imgTag(D + w[0] + '.webp', w[1], w[2]), '', ((r()-.5)*5).toFixed(1))
+          + ex.map(o => feedPrint(o.k, imgTag(D + o.e[0] + '.webp', o.e[1], o.e[2]), 'extra', ((r()-.5)*6).toFixed(1))).join('');
+        return { pw: pw + extraW * .75, ph: ph + (ex.length > 2 ? 50 : 0), html:(x, y, rot) => {
+          const behind = ex.map((o, j) => sheetHTML({ k:o.k, c:s.id, cls:'extra', x: x + pw - extraW * .55 + j * 16, y: y - 20 + j * (ph / Math.max(3, ex.length)) * .75, r: +((r() - .5) * 26).toFixed(1), w: extraW, tape:false,
+            inner: imgTag(D + o.e[0] + '.webp', o.e[1], o.e[2]) })).join('');
+          return behind + sheetHTML({ k:kMain, c:s.id, x, y, r:rot, w:pw,
+            inner: imgTag(D + w[0] + '.webp', w[1], w[2]) + `<span class="badge">+${ex.length}</span>` });
+        } };
+      });
+      feed += feedSec(s.id, s[lang], secFeed);
+      return { id: s.id, title: s[lang], meta: `${list.length} ${T[lang].pcs}`, items };
     });
     return { html: layoutGroups(groups, r), feed, first: t.sub[0].id };
   },
