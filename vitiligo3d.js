@@ -33,7 +33,8 @@ function fetchModelBuffer(modelName = 'vitiligo') {
   return cachedBuffers.get(modelName);
 }
 
-// Parse a fresh GLTF instance from cached ArrayBuffer so SkinnedMesh skeletons stay intact
+// Parse a fresh static GLTF instance from cached ArrayBuffer.
+// Strips SkinnedMesh into plain static Mesh so mobile GPUs don't pay 67-bone skinning cost every frame.
 function loadModelInstance(modelName = 'vitiligo') {
   return Promise.all([loadThreeDeps(), fetchModelBuffer(modelName)]).then(
     ([{ THREE, GLTFLoader }, buffer]) => {
@@ -44,27 +45,41 @@ function loadModelInstance(modelName = 'vitiligo') {
           '',
           (gltf) => {
             const root = gltf.scene;
-            root.traverse((obj) => {
-              if (obj.isMesh) obj.frustumCulled = false;
-            });
             root.updateMatrixWorld(true);
 
-            const box = new THREE.Box3().setFromObject(root);
+            // Bake static meshes into a lightweight group without 67-bone SkinnedMesh overhead
+            const staticRoot = new THREE.Group();
+            const meshes = [];
+            root.traverse((obj) => {
+              if (obj.isMesh && obj.geometry) meshes.push(obj);
+            });
+            for (const obj of meshes) {
+              const geo = obj.geometry.clone();
+              geo.applyMatrix4(obj.matrixWorld);
+              const mesh = new THREE.Mesh(geo, obj.material);
+              mesh.frustumCulled = false;
+              staticRoot.add(mesh);
+            }
+            const target = meshes.length ? staticRoot : root;
+
+            const box = new THREE.Box3().setFromObject(target);
             const size = new THREE.Vector3();
             box.getSize(size);
 
             const scale = 2.22 / Math.max(size.y, 0.001);
-            root.scale.setScalar(scale);
-            root.updateMatrixWorld(true);
+            target.scale.setScalar(scale);
+            target.updateMatrixWorld(true);
 
-            const box2 = new THREE.Box3().setFromObject(root);
+            const box2 = new THREE.Box3().setFromObject(target);
             const center2 = new THREE.Vector3();
+            const size2 = new THREE.Vector3();
             box2.getCenter(center2);
-            root.position.set(-center2.x, -box2.min.y - 1.11, -center2.z);
+            box2.getSize(size2);
+            target.position.set(-center2.x, -box2.min.y - 1.11, -center2.z);
 
             const wrap = new THREE.Group();
-            wrap.add(root);
-            resolve({ THREE, wrap });
+            wrap.add(target);
+            resolve({ THREE, wrap, size: size2 });
           },
           reject
         );
@@ -74,18 +89,22 @@ function loadModelInstance(modelName = 'vitiligo') {
 }
 
 function addStudioLights(THREE, scene) {
-  scene.add(new THREE.AmbientLight(0xffffff, 0.92));
-  const key = new THREE.DirectionalLight(0xffffff, 1.85);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d8d4, 1.35));
+  const key = new THREE.DirectionalLight(0xffffff, 1.45);
   key.position.set(2.0, 3.5, 3.6);
   scene.add(key);
 
-  const rim = new THREE.DirectionalLight(0xc40016, 0.9);
-  rim.position.set(-2.6, 1.6, -2.4);
+  const rim = new THREE.DirectionalLight(0xc40016, 0.75);
+  rim.position.set(-2.4, 1.6, -2.4);
   scene.add(rim);
+}
 
-  const fill = new THREE.DirectionalLight(0xf5f5f3, 0.7);
-  fill.position.set(-2.2, -0.8, 2.2);
-  scene.add(fill);
+function computeFitDistance(fovDeg, aspect, size, baseDist) {
+  const vFov = (fovDeg * Math.PI) / 180;
+  const tanHalfV = Math.tan(vFov / 2);
+  const fitH = (size.y * 0.56) / tanHalfV;
+  const fitW = (size.x * 0.58) / (tanHalfV * Math.max(aspect, 0.35));
+  return Math.max(baseDist, fitH, fitW);
 }
 
 // Card viewer: demand-driven rendering — spins on hover, smoothly returns to rest pose, then sleeps
@@ -212,6 +231,16 @@ async function mountCard(container) {
   hoverTarget.addEventListener('pointerenter', onEnter, { passive: true });
   hoverTarget.addEventListener('pointerleave', onLeave, { passive: true });
 
+  let modelSize = null;
+  const isMob = () => window.innerWidth <= 720;
+  function fitCardCamera() {
+    if (!modelSize) return;
+    const base = isMob() ? 5.1 : 4.35;
+    camera.position.z = isMob()
+      ? computeFitDistance(34, camera.aspect, modelSize, base)
+      : base;
+  }
+
   const ro = new ResizeObserver(() => {
     if (!container.isConnected) {
       cleanup();
@@ -220,6 +249,7 @@ async function mountCard(container) {
     const nw = container.clientWidth || 340;
     const nh = container.clientHeight || 440;
     camera.aspect = nw / nh;
+    fitCardCamera();
     camera.updateProjectionMatrix();
     renderer.setSize(nw, nh, false);
     renderOnce();
@@ -228,12 +258,15 @@ async function mountCard(container) {
 
   const targetModel = container.dataset.model || 'vitiligo';
   loadModelInstance(targetModel)
-    .then(({ wrap }) => {
+    .then(({ wrap, size }) => {
       if (disposed || !container.isConnected) {
         cleanup();
         return;
       }
       model = wrap;
+      modelSize = size;
+      fitCardCamera();
+      camera.updateProjectionMatrix();
       scene.add(model);
       renderOnce();
       if (hovered) wake();
@@ -260,6 +293,7 @@ window.mountVitiligoLightbox = async function mountVitiligoLightbox(container, m
   container.appendChild(canvas);
 
   const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xeeeeea);
   const w = container.clientWidth || 720;
   const h = container.clientHeight || 560;
 
@@ -268,15 +302,20 @@ window.mountVitiligoLightbox = async function mountVitiligoLightbox(container, m
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: false,
+      antialias: true,
+      powerPreference: 'low-power',
+    });
   } catch {
     container.innerHTML = '<img src="assets/xerox/vitiligo_photo.webp" alt="Vitiligo" style="width:100%;height:100%;object-fit:contain;display:block">';
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
   renderer.setSize(w, h, false);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMapping = THREE.LinearToneMapping;
+  renderer.toneMappingExposure = 1.05;
   addStudioLights(THREE, scene);
 
   const controls = new OrbitControls(camera, canvas);
@@ -284,13 +323,11 @@ window.mountVitiligoLightbox = async function mountVitiligoLightbox(container, m
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
   controls.minDistance = 1.6;
-  controls.maxDistance = 6.2;
+  controls.maxDistance = 9.0;
   controls.target.set(0, 0, 0);
 
   let rafId = 0;
   let disposed = false;
-  let settleFrames = 0;
-  let inLoop = false;
 
   function cleanup() {
     if (disposed) return;
@@ -309,26 +346,21 @@ window.mountVitiligoLightbox = async function mountVitiligoLightbox(container, m
       return;
     }
     if (document.hidden) return;
-    inLoop = true;
     controls.update();
-    inLoop = false;
     renderer.render(scene, camera);
-    if (settleFrames > 0) {
-      settleFrames--;
-      if (!rafId) rafId = requestAnimationFrame(loop);
-    }
+    rafId = requestAnimationFrame(loop);
   }
 
-  function wake(frames = 45) {
-    if (disposed) return;
-    settleFrames = Math.max(settleFrames, frames);
-    if (!inLoop && !rafId) rafId = requestAnimationFrame(loop);
+  let modelSize = null;
+  function fitLbCamera() {
+    if (!modelSize) return;
+    const isMob = window.innerWidth <= 720;
+    const dist = isMob
+      ? computeFitDistance(35, camera.aspect, modelSize, 4.4)
+      : 3.65;
+    camera.position.set(0, 0.05, dist);
+    controls.update();
   }
-
-  controls.addEventListener('change', () => {
-    if (!inLoop) wake(35);
-  });
-  controls.addEventListener('start', () => wake(60));
 
   const ro = new ResizeObserver(() => {
     if (!container.isConnected) {
@@ -340,19 +372,21 @@ window.mountVitiligoLightbox = async function mountVitiligoLightbox(container, m
     camera.aspect = nw / nh;
     camera.updateProjectionMatrix();
     renderer.setSize(nw, nh, false);
-    wake(2);
   });
   ro.observe(container);
 
   const targetModel = container.dataset.model || modelName || 'vitiligo';
   loadModelInstance(targetModel)
-    .then(({ wrap }) => {
+    .then(({ wrap, size }) => {
       if (disposed || !container.isConnected) {
         cleanup();
         return;
       }
+      modelSize = size;
+      fitLbCamera();
       scene.add(wrap);
-      wake(3);
+      renderer.render(scene, camera);
+      rafId = requestAnimationFrame(loop);
     })
     .catch(() => {});
 };
