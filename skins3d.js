@@ -1,9 +1,9 @@
 // ============================================================
 // MINECRAFT SKINS 3D VIEWER (Three.js + OrbitControls)
-// - Exact 64x64 1.8+ slim (Alex) inner + outer layers
-// - Vibe-matched custom pedestals (industrial / royal)
-// - Auto-rotates when idle; pauses on hover/focus for manual
-//   360° drag rotation; resumes auto-rotation on leave/blur.
+// - Exact 64x64 1.8+ slim (Alex) inner + outer layers (60 FPS)
+// - Bespoke 6-frame 2D hand-drawn amorphous halftone plaques
+//   underneath each skin (6 FPS frame-by-frame boil + rotation)
+// - Horizontal-only 360° orbit; pauses auto-spin on hover/focus
 // ============================================================
 
 let threeDepsPromise = null;
@@ -65,7 +65,6 @@ function createSkinPart(THREE, material, w, h, d, ox, oy, inflate = 0) {
     (d + inflate * 2) * px
   );
   const uv = geo.attributes.uv;
-  // +x (character's left), -x (character's right), +y (top), -y (bottom), +z (front), -z (back)
   setFaceUV(uv, 0, ox + d + w, oy + d, d, h);
   setFaceUV(uv, 1, ox, oy + d, d, h);
   setFaceUV(uv, 2, ox + d, oy, w, d);
@@ -95,7 +94,7 @@ function buildMinecraftSkin(THREE, texture, poseVariant = 'vitiligo') {
 
   const root = new THREE.Group();
 
-  // Head (pivot at neck y = 24px)
+  // Head
   const headGroup = new THREE.Group();
   headGroup.position.set(0, 24 * px, 0);
   const headBase = createSkinPart(THREE, baseMat, 8, 8, 8, 0, 0, 0);
@@ -105,14 +104,14 @@ function buildMinecraftSkin(THREE, texture, poseVariant = 'vitiligo') {
   headGroup.add(headBase, headOuter);
   root.add(headGroup);
 
-  // Torso (y = 12..24px -> center 18px)
+  // Torso
   const torsoBase = createSkinPart(THREE, baseMat, 8, 12, 4, 16, 16, 0);
   torsoBase.position.set(0, 18 * px, 0);
   const torsoOuter = createSkinPart(THREE, outerMat, 8, 12, 4, 16, 32, 0.28);
   torsoOuter.position.set(0, 18 * px, 0);
   root.add(torsoBase, torsoOuter);
 
-  // Right Arm (3px slim, pivot at shoulder y = 23px, x = -5.5px)
+  // Right Arm (3px slim)
   const rArmGroup = new THREE.Group();
   rArmGroup.position.set(-5.5 * px, 23 * px, 0);
   const rArmBase = createSkinPart(THREE, baseMat, 3, 12, 4, 40, 16, 0);
@@ -122,7 +121,7 @@ function buildMinecraftSkin(THREE, texture, poseVariant = 'vitiligo') {
   rArmGroup.add(rArmBase, rArmOuter);
   root.add(rArmGroup);
 
-  // Left Arm (3px slim, pivot at shoulder y = 23px, x = +5.5px)
+  // Left Arm (3px slim)
   const lArmGroup = new THREE.Group();
   lArmGroup.position.set(5.5 * px, 23 * px, 0);
   const lArmBase = createSkinPart(THREE, baseMat, 3, 12, 4, 32, 48, 0);
@@ -132,7 +131,7 @@ function buildMinecraftSkin(THREE, texture, poseVariant = 'vitiligo') {
   lArmGroup.add(lArmBase, lArmOuter);
   root.add(lArmGroup);
 
-  // Right Leg (pivot at hip y = 12px, x = -2px)
+  // Right Leg
   const rLegGroup = new THREE.Group();
   rLegGroup.position.set(-2 * px, 12 * px, 0);
   const rLegBase = createSkinPart(THREE, baseMat, 4, 12, 4, 0, 16, 0);
@@ -142,7 +141,7 @@ function buildMinecraftSkin(THREE, texture, poseVariant = 'vitiligo') {
   rLegGroup.add(rLegBase, rLegOuter);
   root.add(rLegGroup);
 
-  // Left Leg (pivot at hip y = 12px, x = +2px)
+  // Left Leg
   const lLegGroup = new THREE.Group();
   lLegGroup.position.set(2 * px, 12 * px, 0);
   const lLegBase = createSkinPart(THREE, baseMat, 4, 12, 4, 16, 48, 0);
@@ -152,7 +151,7 @@ function buildMinecraftSkin(THREE, texture, poseVariant = 'vitiligo') {
   lLegGroup.add(lLegBase, lLegOuter);
   root.add(lLegGroup);
 
-  // Relaxed, natural showcase stance (negative Z on right arm, positive Z on left arm = outward away from torso)
+  // Natural relaxed showcase stance
   if (poseVariant === 'ivory-vow') {
     headGroup.rotation.set(0.02, -0.08, 0.02);
     rArmGroup.rotation.set(0.04, 0, -0.08);
@@ -170,385 +169,291 @@ function buildMinecraftSkin(THREE, texture, poseVariant = 'vitiligo') {
   return root;
 }
 
-// Crisp pixel-art CanvasTexture helper with subtle Xerox Bayer 4x4 halftone & ragged ink grit
-const BAYER4 = [
-  [0, 8, 2, 10],
-  [12, 4, 14, 6],
-  [3, 11, 1, 9],
-  [15, 7, 13, 5],
-];
+// ============================================================
+// 6-FRAME 2D HAND-DRAWN AMORPHOUS HALFTONE PLAQUE GENERATOR
+// ============================================================
 
-function makePixelTex(THREE, w, h, draw, halftoneStrength = 0.24) {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const ctx = c.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
-  draw(ctx, w, h);
+function seededRand(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
 
-  // Subtle Bayer halftone + ragged edge speckle for Xerox-zine pedestal stylization
-  if (halftoneStrength > 0) {
-    const img = ctx.getImageData(0, 0, w, h);
-    const d = img.data;
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const idx = (y * w + x) * 4;
-        if (d[idx + 3] < 10) continue;
-        const b = BAYER4[y & 3][x & 3] / 16; // 0..1
-        const edge = x === 0 || y === 0 || x === w - 1 || y === h - 1;
-        const grain = (b - 0.5) * 2 * halftoneStrength * 255;
-        // Occasional crisp ink halftone dot & ragged edge chip
-        const dot = (x % 2 === 0 && y % 2 === 0 && b < 0.28) ? -34 : 0;
-        const tear = edge && ((x * 13 + y * 29) & 3) === 0 ? -48 : 0;
-        const delta = grain + dot + tear;
-        d[idx] = Math.max(0, Math.min(255, d[idx] + delta));
-        d[idx + 1] = Math.max(0, Math.min(255, d[idx + 1] + delta));
-        d[idx + 2] = Math.max(0, Math.min(255, d[idx + 2] + delta));
+function traceAmorphousBlob(ctx, cx, cy, baseR, pts, rand, jagged = false, phase = 0) {
+  const coords = [];
+  for (let i = 0; i < pts; i++) {
+    const a = (i / pts) * Math.PI * 2;
+    const harmonic =
+      Math.sin(a * 3 + phase) * 0.14 +
+      Math.cos(a * 5 - phase * 1.3) * 0.09 +
+      Math.sin(a * 7 + phase * 0.7) * (jagged ? 0.08 : 0.04);
+    const boil = (rand() - 0.5) * (jagged ? 0.16 : 0.09);
+    const r = baseR * (1 + harmonic + boil);
+    coords.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+  }
+  ctx.beginPath();
+  if (jagged) {
+    ctx.moveTo(coords[0][0], coords[0][1]);
+    for (let i = 1; i < coords.length; i++) ctx.lineTo(coords[i][0], coords[i][1]);
+  } else {
+    for (let i = 0; i < coords.length; i++) {
+      const p0 = coords[i];
+      const p1 = coords[(i + 1) % coords.length];
+      const mx = (p0[0] + p1[0]) / 2;
+      const my = (p0[1] + p1[1]) / 2;
+      if (i === 0) ctx.moveTo(mx, my);
+      else ctx.quadraticCurveTo(p0[0], p0[1], mx, my);
+    }
+    const p0 = coords[0];
+    const p1 = coords[1];
+    ctx.quadraticCurveTo(p0[0], p0[1], (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2);
+  }
+  ctx.closePath();
+}
+
+function drawHalftoneDots(ctx, size, step, color, offsetX, offsetY, radialFade = true) {
+  const cx = size / 2;
+  const cy = size / 2;
+  ctx.fillStyle = color;
+  for (let y = step / 2; y < size; y += step) {
+    const rowShift = ((Math.floor(y / step) % 2) * step) / 2;
+    for (let x = step / 2; x < size; x += step) {
+      const px = x + rowShift + offsetX;
+      const py = y + offsetY;
+      const dist = Math.hypot(px - cx, py - cy) / (size * 0.44);
+      const radius = radialFade
+        ? Math.max(0.8, (1.15 - dist * 0.75) * (step * 0.28))
+        : step * 0.24;
+      if (radius > 0.6) {
+        ctx.beginPath();
+        ctx.arc(px, py, radius, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
-    ctx.putImageData(img, 0, 0);
   }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
-  tex.generateMipmaps = false;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
 }
 
-// Ragged halftone Xerox ink-tear trim strip (alpha-cutout jagged paper/halftone edge)
-function makeRaggedHalftoneTex(THREE, accentHex) {
-  const c = document.createElement('canvas');
-  c.width = 32;
-  c.height = 12;
-  const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, 32, 12);
-  for (let x = 0; x < 32; x++) {
-    const tearDepth = 4 + (((x * 17 + 5) ^ (x * 7)) % 7);
-    for (let y = 0; y < tearDepth; y++) {
-      const b = BAYER4[y & 3][x & 3] / 16;
-      if (y > tearDepth - 3 && b > 0.55) continue; // ragged halftone dithered bottom edge
-      ctx.fillStyle = (y === 0 || (b < 0.35 && y > 1)) ? '#101012' : accentHex;
-      ctx.fillRect(x, y, 1, 1);
+function drawFourPointStar(ctx, x, y, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y - r);
+  ctx.quadraticCurveTo(x + r * 0.18, y - r * 0.18, x + r, y);
+  ctx.quadraticCurveTo(x + r * 0.18, y + r * 0.18, x, y + r);
+  ctx.quadraticCurveTo(x - r * 0.18, y + r * 0.18, x - r, y);
+  ctx.quadraticCurveTo(x - r * 0.18, y - r * 0.18, x, y - r);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function build2DPlaqueFrames(THREE, kind) {
+  const FRAME_COUNT = 6;
+  const SIZE = 256;
+  const frames = [];
+
+  for (let f = 0; f < FRAME_COUNT; f++) {
+    const c = document.createElement('canvas');
+    c.width = SIZE;
+    c.height = SIZE;
+    const ctx = c.getContext('2d');
+    const rand = seededRand((kind === 'royal' ? 7711 : 3317) + f * 997);
+    const cx = SIZE / 2;
+    const cy = SIZE / 2;
+    const phase = f * 0.14; // slight boil per frame
+
+    if (kind === 'royal') {
+      // IVORY VOW: Amorphous gothic wax-seal / ink-wash plaque with gold filigree & 6-frame line boil
+      const jx = (rand() - 0.5) * 4;
+      const jy = (rand() - 0.5) * 4;
+
+      // Misregistered antique gold backing blob
+      ctx.save();
+      traceAmorphousBlob(ctx, cx + 6 + jx, cy + 5 + jy, 90, 26, rand, false, phase + 0.5);
+      ctx.fillStyle = '#d9b562';
+      ctx.fill();
+      ctx.restore();
+
+      // Main deep burgundy-obsidian amorphous plaque
+      ctx.save();
+      traceAmorphousBlob(ctx, cx + jx * 0.5, cy + jy * 0.5, 86, 26, rand, false, phase);
+      ctx.fillStyle = '#240b14';
+      ctx.fill();
+      ctx.clip();
+
+      // Inner crimson ink-wash pool
+      traceAmorphousBlob(ctx, cx - 3, cy - 2, 66, 20, rand, false, phase + 1.2);
+      ctx.fillStyle = '#5e1326';
+      ctx.fill();
+
+      // Halftone dot shading (shifts slightly each frame)
+      drawHalftoneDots(ctx, SIZE, 11, 'rgba(229, 194, 107, 0.34)', (f % 3) * 1.5, ((f + 1) % 3) * 1.5, true);
+      drawHalftoneDots(ctx, SIZE, 14, 'rgba(12, 4, 8, 0.42)', -(f % 2) * 2, (f % 3) * 1.2, false);
+      ctx.restore();
+
+      // Double-pass hand-sketched boiling contour (black ink + antique gold)
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      traceAmorphousBlob(ctx, cx + jx * 0.5, cy + jy * 0.5, 86, 26, rand, false, phase);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#11060a';
+      ctx.stroke();
+
+      traceAmorphousBlob(ctx, cx + (rand() - 0.5) * 3, cy + (rand() - 0.5) * 3, 76, 24, rand, false, phase + 0.2);
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = '#e8c775';
+      ctx.setLineDash([14, 6, 4, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Boiling 4-point gothic sparkles & ink flecks around perimeter
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + f * 0.12 + rand() * 0.25;
+        const rr = 96 + rand() * 18;
+        const sx = cx + Math.cos(a) * rr;
+        const sy = cy + Math.sin(a) * rr;
+        drawFourPointStar(ctx, sx, sy, 5 + rand() * 5, i % 2 === 0 ? '#e5c26b' : '#6e162c');
+      }
+      for (let i = 0; i < 10; i++) {
+        const a = rand() * Math.PI * 2;
+        const rr = 88 + rand() * 24;
+        ctx.fillStyle = i % 3 === 0 ? '#e5c26b' : '#1a080f';
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 1.8 + rand() * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      // VITILIGO: Jagged Xerox ink-splatter & orange risograph amorphous plaque with 6-frame boil
+      const jx = (rand() - 0.5) * 5;
+      const jy = (rand() - 0.5) * 5;
+
+      // Misregistered safety-orange risograph shadow blob
+      ctx.save();
+      traceAmorphousBlob(ctx, cx + 8 + jx, cy + 6 + jy, 88, 22, rand, true, phase + 0.4);
+      ctx.fillStyle = '#ff5a16';
+      ctx.fill();
+      ctx.restore();
+
+      // Main ragged black Xerox ink blotch
+      ctx.save();
+      traceAmorphousBlob(ctx, cx + jx * 0.5, cy + jy * 0.5, 84, 22, rand, true, phase);
+      ctx.fillStyle = '#151619';
+      ctx.fill();
+      ctx.clip();
+
+      // Coarse Xerox halftone dots (white & orange)
+      drawHalftoneDots(ctx, SIZE, 10, 'rgba(245, 245, 240, 0.24)', (f % 3) * 2, ((f + 1) % 2) * 2, true);
+      drawHalftoneDots(ctx, SIZE, 14, 'rgba(255, 90, 22, 0.45)', -(f % 3) * 1.8, (f % 3) * 1.5, true);
+
+      // Bold diagonal street hazard slash stripes across one corner of the blob
+      ctx.strokeStyle = '#ff5a16';
+      ctx.lineWidth = 7;
+      for (let k = -2; k <= 2; k++) {
+        const off = k * 16 + (rand() - 0.5) * 3;
+        ctx.beginPath();
+        ctx.moveTo(cx + 24 + off, cy - 80);
+        ctx.lineTo(cx + 88 + off, cy - 16);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Boiling ragged double-ink outline
+      ctx.lineJoin = 'miter';
+      traceAmorphousBlob(ctx, cx + jx * 0.5, cy + jy * 0.5, 84, 22, rand, true, phase);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#09090b';
+      ctx.stroke();
+
+      traceAmorphousBlob(ctx, cx + (rand() - 0.5) * 5, cy + (rand() - 0.5) * 5, 91, 20, rand, true, phase + 0.15);
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = '#151619';
+      ctx.setLineDash([12, 8]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Boiling graffiti X-tags & flying spray ink splatters around outer edge
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2 + 0.4 + f * 0.08;
+        const rr = 98 + rand() * 14;
+        const tx = cx + Math.cos(a) * rr;
+        const ty = cy + Math.sin(a) * rr;
+        ctx.strokeStyle = i === 0 ? '#c40016' : '#ff5a16';
+        ctx.beginPath();
+        ctx.moveTo(tx - 6, ty - 6); ctx.lineTo(tx + 6, ty + 6);
+        ctx.moveTo(tx + 6, ty - 6); ctx.lineTo(tx - 6, ty + 6);
+        ctx.stroke();
+      }
+      for (let i = 0; i < 14; i++) {
+        const a = rand() * Math.PI * 2;
+        const rr = 86 + rand() * 26;
+        ctx.fillStyle = i % 3 === 0 ? '#ff5a16' : '#121316';
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 2 + rand() * 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.needsUpdate = true;
+    frames.push(tex);
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
-  tex.generateMipmaps = false;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
+
+  return frames;
 }
 
-function addRaggedSkirt(parent, THREE, w, d, yTop, accentHex) {
-  const tex = makeRaggedHalftoneTex(THREE, accentHex);
-  const mat = new THREE.MeshBasicMaterial({
-    map: tex,
-    transparent: true,
-    alphaTest: 0.2,
-    side: THREE.DoubleSide,
-  });
-  const h = 0.22;
-  const front = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-  front.position.set(0, yTop - h / 2, d / 2 + 0.006);
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-  back.position.set(0, yTop - h / 2, -d / 2 - 0.006);
-  back.rotation.y = Math.PI;
-  const left = new THREE.Mesh(new THREE.PlaneGeometry(d, h), mat);
-  left.position.set(-w / 2 - 0.006, yTop - h / 2, 0);
-  left.rotation.y = -Math.PI / 2;
-  const right = new THREE.Mesh(new THREE.PlaneGeometry(d, h), mat);
-  right.position.set(w / 2 + 0.006, yTop - h / 2, 0);
-  right.rotation.y = Math.PI / 2;
-  parent.add(front, back, left, right);
-}
-
-function addBox(parent, THREE, mat, w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  m.position.set(x, y, z);
-  if (rx || ry || rz) m.rotation.set(rx, ry, rz);
-  parent.add(m);
-  return m;
-}
-
-// Bespoke voxel diorama pedestals matched to each skin's vibe
-function buildPedestal(THREE, kind) {
+function build2DPedestal(THREE, kind) {
+  const frames = build2DPlaqueFrames(THREE, kind);
   const group = new THREE.Group();
 
-  if (kind === 'royal') {
-    // IVORY VOW: Shattered Gothic Cathedral Altar — dark carved stone, crimson-gold draped runner,
-    // asymmetric broken fluted ivory pillars & glowing voxel candles.
-    const stoneTex = makePixelTex(THREE, 32, 32, (ctx, w, h) => {
-      ctx.fillStyle = '#22121a';
-      ctx.fillRect(0, 0, w, h);
-      // Stone tile grid + subtle dark burgundy veining
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const n = ((x * 37 + y * 17) ^ (x * y)) & 7;
-          if (n === 0) { ctx.fillStyle = '#2d1823'; ctx.fillRect(x, y, 1, 1); }
-          else if (n === 5) { ctx.fillStyle = '#190c13'; ctx.fillRect(x, y, 1, 1); }
-        }
-      }
-      ctx.fillStyle = '#13080e';
-      ctx.fillRect(0, 15, w, 1);
-      ctx.fillRect(15, 0, 1, h);
-      // Gold corner filigree dots
-      ctx.fillStyle = '#d9b562';
-      ctx.fillRect(2, 2, 2, 2);
-      ctx.fillRect(w - 4, 2, 2, 2);
-      ctx.fillRect(2, h - 4, 2, 2);
-      ctx.fillRect(w - 4, h - 4, 2, 2);
-    });
-
-    const runnerTex = makePixelTex(THREE, 16, 32, (ctx, w, h) => {
-      ctx.fillStyle = '#6b1328';
-      ctx.fillRect(0, 0, w, h);
-      // Darker velvet weave center
-      ctx.fillStyle = '#530e1e';
-      for (let y = 0; y < h; y += 2) ctx.fillRect(4, y, w - 8, 1);
-      // Double gold embroidered side trims
-      ctx.fillStyle = '#e5c16a';
-      ctx.fillRect(1, 0, 1, h);
-      ctx.fillRect(w - 2, 0, 1, h);
-      ctx.fillStyle = '#b98d3e';
-      ctx.fillRect(3, 0, 1, h);
-      ctx.fillRect(w - 4, 0, 1, h);
-      // Gold diamond motifs down center
-      ctx.fillStyle = '#e8c878';
-      for (let y = 4; y < h - 4; y += 8) {
-        ctx.fillRect(7, y, 2, 1);
-        ctx.fillRect(6, y + 1, 4, 1);
-        ctx.fillRect(7, y + 2, 2, 1);
-      }
-    });
-
-    const ivoryTex = makePixelTex(THREE, 16, 16, (ctx, w, h) => {
-      ctx.fillStyle = '#e3dcd2';
-      ctx.fillRect(0, 0, w, h);
-      // Vertical fluted grooves
-      for (let x = 2; x < w; x += 4) {
-        ctx.fillStyle = '#c5bbb0';
-        ctx.fillRect(x, 0, 1, h);
-        ctx.fillStyle = '#f2ede6';
-        ctx.fillRect(x + 1, 0, 1, h);
-      }
-      // Hairline stone crack
-      ctx.fillStyle = '#8b7d76';
-      ctx.fillRect(5, 3, 1, 3);
-      ctx.fillRect(6, 6, 1, 2);
-      ctx.fillRect(7, 8, 1, 3);
-    });
-
-    const stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.72, metalness: 0.12 });
-    const darkStoneMat = new THREE.MeshStandardMaterial({ color: 0x160a10, roughness: 0.85, metalness: 0.1 });
-    const runnerMat = new THREE.MeshStandardMaterial({ map: runnerTex, roughness: 0.68, metalness: 0.14 });
-    const ivoryMat = new THREE.MeshStandardMaterial({ map: ivoryTex, roughness: 0.62, metalness: 0.06 });
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xe2be68, roughness: 0.24, metalness: 0.86 });
-    const waxMat = new THREE.MeshStandardMaterial({ color: 0xf4ece1, roughness: 0.55, metalness: 0.02 });
-    const flameMat = new THREE.MeshStandardMaterial({
-      color: 0xffdf7a,
-      emissive: 0xff9d2e,
-      emissiveIntensity: 2.1,
-      roughness: 0.2,
-    });
-
-    // Main upper altar slab (top surface at y = 0)
-    addBox(group, THREE, stoneMat, 1.24, 0.12, 1.20, 0, -0.06, 0);
-    // Gold edge trim brackets on altar corners
-    addBox(group, THREE, goldMat, 1.28, 0.03, 0.06, 0, -0.02, 0.59);
-    addBox(group, THREE, goldMat, 1.28, 0.03, 0.06, 0, -0.02, -0.59);
-    // Lower wider stepped gothic plinth
-    addBox(group, THREE, stoneMat, 1.48, 0.13, 1.44, 0, -0.185, 0.02);
-    // Jagged broken stone relic underside
-    addBox(group, THREE, darkStoneMat, 1.18, 0.08, 1.10, -0.05, -0.29, -0.02);
-    addBox(group, THREE, darkStoneMat, 0.72, 0.07, 0.76, 0.14, -0.34, 0.06);
-    addBox(group, THREE, darkStoneMat, 0.44, 0.06, 0.42, -0.32, -0.33, -0.18);
-
-    // Draped crimson & gold carpet runner across top + cascading down front steps
-    addBox(group, THREE, runnerMat, 0.54, 0.016, 1.23, 0, 0.008, 0.01);
-    addBox(group, THREE, runnerMat, 0.54, 0.13, 0.02, 0, -0.058, 0.62);
-    addBox(group, THREE, runnerMat, 0.54, 0.018, 0.14, 0, -0.115, 0.68);
-    addBox(group, THREE, runnerMat, 0.54, 0.14, 0.02, 0, -0.18, 0.745);
-
-    // Tall shattered ivory gothic pillar (back-left)
-    const p1x = -0.49, p1z = -0.44;
-    addBox(group, THREE, darkStoneMat, 0.28, 0.07, 0.28, p1x, 0.035, p1z);
-    addBox(group, THREE, goldMat, 0.24, 0.03, 0.24, p1x, 0.085, p1z);
-    addBox(group, THREE, ivoryMat, 0.20, 0.68, 0.20, p1x, 0.44, p1z);
-    // Jagged broken crown chunks on top of tall pillar
-    addBox(group, THREE, ivoryMat, 0.11, 0.16, 0.18, p1x - 0.04, 0.84, p1z - 0.01);
-    addBox(group, THREE, ivoryMat, 0.09, 0.09, 0.11, p1x + 0.05, 0.81, p1z - 0.04);
-    addBox(group, THREE, goldMat, 0.22, 0.026, 0.22, p1x, 0.58, p1z);
-
-    // Shorter broken ivory pillar stump (back-right)
-    const p2x = 0.50, p2z = -0.42;
-    addBox(group, THREE, darkStoneMat, 0.26, 0.07, 0.26, p2x, 0.035, p2z);
-    addBox(group, THREE, goldMat, 0.22, 0.028, 0.22, p2x, 0.084, p2z);
-    addBox(group, THREE, ivoryMat, 0.19, 0.30, 0.19, p2x, 0.25, p2z);
-    addBox(group, THREE, ivoryMat, 0.10, 0.08, 0.12, p2x + 0.04, 0.43, p2z - 0.03);
-
-    // Voxel candles with glowing amber flames (2 on short pillar, 1 on front-left step)
-    const addCandle = (cx, cy, cz, ch) => {
-      addBox(group, THREE, waxMat, 0.055, ch, 0.055, cx, cy + ch / 2, cz);
-      addBox(group, THREE, flameMat, 0.032, 0.055, 0.032, cx, cy + ch + 0.035, cz);
-    };
-    addCandle(p2x - 0.03, 0.40, p2z + 0.03, 0.13);
-    addCandle(p2x + 0.04, 0.47, p2z - 0.03, 0.09);
-    addCandle(-0.52, 0.0, 0.46, 0.15);
-    addCandle(-0.44, 0.0, 0.51, 0.09);
-
-    // Fallen ivory rubble chunks near pillar base
-    addBox(group, THREE, ivoryMat, 0.10, 0.07, 0.09, -0.34, 0.035, -0.52, 0, 0.4, 0.15);
-    addBox(group, THREE, ivoryMat, 0.08, 0.05, 0.07, 0.36, 0.025, -0.48, 0.1, -0.5, 0);
-
-    // Warm candlelight glow + ragged Xerox halftone skirt around lower plinth
-    const candleGlow = new THREE.PointLight(0xffb44c, 0.9, 2.6);
-    candleGlow.position.set(0.35, 0.65, -0.25);
-    group.add(candleGlow);
-    addRaggedSkirt(group, THREE, 1.50, 1.46, -0.22, '#6b1328');
-  } else {
-    // VITILIGO: Ripped-out Urban Asphalt Curb & Hazard Street Chunk — raw concrete sidewalk,
-    // safety-orange/black diagonal hazard plate, voxel traffic cone, exposed rebar & street stencil.
-    const asphaltTex = makePixelTex(THREE, 32, 32, (ctx, w, h) => {
-      ctx.fillStyle = '#1d1f23';
-      ctx.fillRect(0, 0, w, h);
-      // Gritty asphalt noise
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const n = ((x * 53 + y * 29) ^ (x * 11 - y * 7)) & 7;
-          if (n === 0) { ctx.fillStyle = '#292c32'; ctx.fillRect(x, y, 1, 1); }
-          else if (n === 6) { ctx.fillStyle = '#141619'; ctx.fillRect(x, y, 1, 1); }
-        }
-      }
-      // Diagonal asphalt crack
-      ctx.fillStyle = '#0e0f12';
-      for (let i = 0; i < 14; i++) {
-        ctx.fillRect(4 + i, 18 + Math.floor(i * 0.4), 1, 1);
-      }
-      // Bold painted street stencil (safety orange bar + red X corner tag)
-      ctx.fillStyle = '#ff5a16';
-      ctx.fillRect(2, 25, 13, 3);
-      ctx.fillStyle = '#c40016';
-      ctx.fillRect(24, 24, 2, 2);
-      ctx.fillRect(28, 24, 2, 2);
-      ctx.fillRect(26, 26, 2, 2);
-      ctx.fillRect(24, 28, 2, 2);
-      ctx.fillRect(28, 28, 2, 2);
-    });
-
-    const hazardTex = makePixelTex(THREE, 32, 8, (ctx, w, h) => {
-      ctx.fillStyle = '#141518';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#ff5a16';
-      for (let x = -h; x < w; x += 8) {
-        for (let y = 0; y < h; y++) {
-          ctx.fillRect(x + y, y, 4, 1);
-        }
-      }
-    });
-
-    const concreteTex = makePixelTex(THREE, 16, 16, (ctx, w, h) => {
-      ctx.fillStyle = '#4e5259';
-      ctx.fillRect(0, 0, w, h);
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const n = ((x * 19 + y * 31) ^ (x + y)) & 7;
-          if (n === 0) { ctx.fillStyle = '#60656e'; ctx.fillRect(x, y, 1, 1); }
-          else if (n === 5) { ctx.fillStyle = '#3b3e45'; ctx.fillRect(x, y, 1, 1); }
-        }
-      }
-      ctx.fillStyle = '#32353b';
-      ctx.fillRect(0, 7, w, 1);
-    });
-
-    const asphaltMat = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.9, metalness: 0.06 });
-    const concreteMat = new THREE.MeshStandardMaterial({ map: concreteTex, roughness: 0.85, metalness: 0.08 });
-    const hazardMat = new THREE.MeshStandardMaterial({ map: hazardTex, roughness: 0.45, metalness: 0.35 });
-    const darkRockMat = new THREE.MeshStandardMaterial({ color: 0x131518, roughness: 0.95, metalness: 0.05 });
-    const steelMat = new THREE.MeshStandardMaterial({ color: 0x383d45, roughness: 0.36, metalness: 0.82 });
-    const rustMat = new THREE.MeshStandardMaterial({ color: 0x6e3a24, roughness: 0.78, metalness: 0.45 });
-    const orangeMat = new THREE.MeshStandardMaterial({ color: 0xff5a16, roughness: 0.4, metalness: 0.1 });
-    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf0f0ec, roughness: 0.35, metalness: 0.1 });
-    const redTagMat = new THREE.MeshStandardMaterial({
-      color: 0xd91424,
-      emissive: 0x9c0a16,
-      emissiveIntensity: 0.6,
-      roughness: 0.4,
-    });
-
-    // Main chunky ripped asphalt slab (top at y = 0)
-    addBox(group, THREE, asphaltMat, 1.32, 0.16, 1.24, 0, -0.08, 0.04);
-    // Raised raw concrete sidewalk curb along back edge
-    addBox(group, THREE, concreteMat, 1.28, 0.13, 0.34, -0.02, 0.065, -0.44);
-    // Chipped concrete step notch on left edge
-    addBox(group, THREE, concreteMat, 0.34, 0.16, 0.82, -0.58, -0.06, 0.06);
-    // Bold diagonal orange/black hazard-stripe steel curb plate bolted to front face
-    addBox(group, THREE, hazardMat, 1.02, 0.11, 0.05, 0.08, -0.07, 0.675);
-    // Corner steel bolts on hazard plate
-    addBox(group, THREE, steelMat, 0.04, 0.04, 0.07, -0.38, -0.07, 0.68);
-    addBox(group, THREE, steelMat, 0.04, 0.04, 0.07, 0.54, -0.07, 0.68);
-
-    // Jagged ripped-out concrete/earth voxel chunks underneath
-    addBox(group, THREE, darkRockMat, 1.10, 0.11, 1.02, -0.06, -0.21, 0.0);
-    addBox(group, THREE, darkRockMat, 0.68, 0.10, 0.72, 0.18, -0.28, -0.06);
-    addBox(group, THREE, darkRockMat, 0.46, 0.09, 0.48, -0.34, -0.27, 0.14);
-    // Exposed rusted steel rebar poking out from the broken underside
-    addBox(group, THREE, rustMat, 0.34, 0.025, 0.025, 0.74, -0.14, 0.22, 0, 0.18, -0.12);
-    addBox(group, THREE, rustMat, 0.28, 0.025, 0.025, 0.70, -0.19, 0.08, 0, -0.1, 0.08);
-    addBox(group, THREE, rustMat, 0.26, 0.025, 0.025, -0.78, -0.16, -0.22, 0, 0.15, 0.14);
-
-    // Blocky Minecraft-style traffic cone on back-left sidewalk curb
-    const cx = -0.48, cz = -0.42, cy = 0.13;
-    const cone = new THREE.Group();
-    cone.position.set(cx, cy, cz);
-    cone.rotation.set(0.05, 0.35, -0.04);
-    addBox(cone, THREE, orangeMat, 0.24, 0.04, 0.24, 0, 0.02, 0);
-    addBox(cone, THREE, orangeMat, 0.16, 0.11, 0.16, 0, 0.095, 0);
-    addBox(cone, THREE, whiteMat, 0.125, 0.08, 0.125, 0, 0.19, 0);
-    addBox(cone, THREE, orangeMat, 0.085, 0.10, 0.085, 0, 0.28, 0);
-    group.add(cone);
-
-    // Steel corner barricade post + angled street caution sign on back-right curb
-    const bx = 0.50, bz = -0.43;
-    addBox(group, THREE, steelMat, 0.06, 0.74, 0.06, bx, 0.13 + 0.37, bz, 0, 0, -0.05);
-    addBox(group, THREE, hazardMat, 0.36, 0.12, 0.035, bx - 0.06, 0.74, bz + 0.04, 0, -0.22, -0.06);
-    addBox(group, THREE, redTagMat, 0.10, 0.12, 0.04, bx - 0.18, 0.74, bz + 0.045, 0, -0.22, -0.06);
-
-    // Scattered concrete debris voxels + ragged Xerox halftone skirt around asphalt slab
-    addBox(group, THREE, concreteMat, 0.10, 0.06, 0.09, 0.54, 0.03, 0.42, 0, 0.5, 0);
-    addBox(group, THREE, darkRockMat, 0.07, 0.05, 0.07, -0.50, 0.025, 0.48, 0.15, -0.3, 0);
-    addRaggedSkirt(group, THREE, 1.34, 1.26, -0.13, '#ff5a16');
-  }
-
-  return group;
-}
-
-// Soft grounded contact shadow plane underneath the pedestal
-function buildGroundShadow(THREE) {
-  const c = document.createElement('canvas');
-  c.width = 128;
-  c.height = 128;
-  const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(64, 64, 8, 64, 64, 62);
-  g.addColorStop(0.0, 'rgba(0,0,0,0.34)');
-  g.addColorStop(0.45, 'rgba(0,0,0,0.18)');
-  g.addColorStop(0.78, 'rgba(0,0,0,0.05)');
+  // Soft contact shadow directly under the plaque
+  const sc = document.createElement('canvas');
+  sc.width = 128;
+  sc.height = 128;
+  const sctx = sc.getContext('2d');
+  const g = sctx.createRadialGradient(64, 64, 10, 64, 64, 60);
+  g.addColorStop(0.0, 'rgba(0,0,0,0.28)');
+  g.addColorStop(0.55, 'rgba(0,0,0,0.12)');
   g.addColorStop(1.0, 'rgba(0,0,0,0.0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 128, 128);
-  const tex = new THREE.CanvasTexture(c);
-  const mat = new THREE.MeshBasicMaterial({
-    map: tex,
+  sctx.fillStyle = g;
+  sctx.fillRect(0, 0, 128, 128);
+  const shadowPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.45, 2.45),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false })
+  );
+  shadowPlane.rotation.x = -Math.PI / 2;
+  shadowPlane.position.y = -0.04;
+  group.add(shadowPlane);
+
+  // 2D animated amorphous plaque plane right under the skin's boots
+  const plaqueMat = new THREE.MeshBasicMaterial({
+    map: frames[0],
     transparent: true,
-    depthWrite: false,
+    alphaTest: 0.04,
+    side: THREE.DoubleSide,
   });
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 2.55), mat);
-  plane.rotation.x = -Math.PI / 2;
-  plane.position.y = -0.37;
-  return plane;
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(2.28, 2.28), plaqueMat);
+  plaque.rotation.x = -Math.PI / 2;
+  plaque.position.y = -0.01;
+  group.add(plaque);
+
+  let frameIdx = 0;
+  return {
+    group,
+    plaque,
+    nextFrame() {
+      frameIdx = (frameIdx + 1) % frames.length;
+      plaqueMat.map = frames[frameIdx];
+      plaqueMat.needsUpdate = true;
+    },
+    dispose() {
+      frames.forEach((t) => t.dispose());
+      plaqueMat.dispose();
+    },
+  };
 }
 
 function addSkinLights(THREE, scene, pedestal) {
@@ -559,7 +464,7 @@ function addSkinLights(THREE, scene, pedestal) {
   scene.add(key);
 
   const rimColor = pedestal === 'royal' ? 0xe8c06a : 0xff5a16;
-  const rim = new THREE.DirectionalLight(rimColor, 1.0);
+  const rim = new THREE.DirectionalLight(rimColor, 0.95);
   rim.position.set(-2.2, 2.0, -2.6);
   scene.add(rim);
 }
@@ -592,7 +497,7 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
   const h = container.clientHeight || (isLightbox ? 560 : 380);
 
   const camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 30);
-  camera.position.set(0, 1.25, isLightbox ? 5.1 : 5.65);
+  camera.position.set(0, 1.38, isLightbox ? 4.9 : 5.45);
 
   let renderer;
   try {
@@ -612,14 +517,14 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
   addSkinLights(THREE, scene, pedestal);
 
   const controls = new OrbitControls(camera, canvas);
-  controls.target.set(0, 0.82, 0);
+  controls.target.set(0, 0.88, 0);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
   controls.enableZoom = isLightbox;
   controls.minDistance = 2.2;
   controls.maxDistance = 7.0;
-  // Lock vertical angle to the exact default polar angle (horizontal 360° orbit only)
+  // Lock vertical angle to default polar angle (horizontal 360° orbit only)
   const dy = camera.position.y - controls.target.y;
   const dz = camera.position.z - controls.target.z;
   const lockedPolar = Math.acos(dy / Math.hypot(dy, dz));
@@ -628,7 +533,6 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
   controls.autoRotate = true;
   controls.autoRotateSpeed = 2.4;
 
-  // Prevent desk drag from hijacking manual 3D rotation
   const stopDeskDrag = (e) => {
     e.stopPropagation();
   };
@@ -639,6 +543,7 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
   let visible = true;
   let rafId = 0;
   let disposed = false;
+  let plaqueCtrl = null;
 
   const hoverTarget = container;
 
@@ -704,14 +609,14 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
     hoverTarget.removeEventListener('pointerleave', onLeave);
     hoverTarget.removeEventListener('focusin', onFocusIn);
     hoverTarget.removeEventListener('focusout', onFocusOut);
+    if (plaqueCtrl) plaqueCtrl.dispose();
     controls.dispose();
     renderer.dispose();
   }
 
-  let pedestalGroup = null;
   let steppedAzimuth = 0;
   let lastStepTime = 0;
-  const PEDESTAL_STEP_MS = 1000 / 12; // 12 FPS stop-motion stylization for pedestal only
+  const PLAQUE_STEP_MS = 1000 / 6; // 6 FPS hand-drawn cel-animation feel for the 2D plaque
 
   function loop(now = performance.now()) {
     rafId = 0;
@@ -722,14 +627,15 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
     if (document.hidden || !visible) return;
     controls.update();
 
-    // Skin rotates smoothly at 60 FPS with camera; pedestal steps at 12 FPS
-    if (pedestalGroup) {
+    // Skin glides smoothly at 60 FPS; 2D amorphous plaque boils & steps at 6 FPS
+    if (plaqueCtrl) {
       const az = controls.getAzimuthalAngle();
-      if (!lastStepTime || now - lastStepTime >= PEDESTAL_STEP_MS) {
+      if (!lastStepTime || now - lastStepTime >= PLAQUE_STEP_MS) {
         steppedAzimuth = az;
         lastStepTime = now;
+        plaqueCtrl.nextFrame();
       }
-      pedestalGroup.rotation.y = az - steppedAzimuth;
+      plaqueCtrl.group.rotation.y = az - steppedAzimuth;
     }
 
     renderer.render(scene, camera);
@@ -743,9 +649,8 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
       return;
     }
     const stage = new THREE.Group();
-    stage.add(buildGroundShadow(THREE));
-    pedestalGroup = buildPedestal(THREE, pedestal);
-    stage.add(pedestalGroup);
+    plaqueCtrl = build2DPedestal(THREE, pedestal);
+    stage.add(plaqueCtrl.group);
     stage.add(buildMinecraftSkin(THREE, texture, skinId));
     scene.add(stage);
     steppedAzimuth = controls.getAzimuthalAngle();
