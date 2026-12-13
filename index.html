@@ -292,6 +292,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* 3D Vitiligo inside Characters tab */
 .char-vit3d{width:100%;height:320px;background:radial-gradient(circle at 50% 45%,#ffffff 0%,#e4e4e0 100%);border-bottom:2px solid var(--ink)}
 
+/* 3D Minecraft Skins tab */
+.skin-stage{position:relative;width:100%;height:380px;overflow:hidden;border-bottom:2px solid var(--ink);cursor:grab}
+.skin-stage:active{cursor:grabbing}
+.skin-stage--industrial{background:radial-gradient(circle at 50% 42%,#2a2422 0%,#151416 78%,#0e0e10 100%)}
+.skin-stage--royal{background:radial-gradient(circle at 50% 42%,#351822 0%,#1a0d13 78%,#10080c 100%)}
+.skin-3d{width:100%;height:100%}
+.skin3d-canvas{display:block;width:100%;height:100%}
+.skin-hint{position:absolute;left:10px;bottom:8px;z-index:3;font:400 11px/1 var(--f-code);letter-spacing:.03em;color:rgba(255,255,255,.68);background:rgba(0,0,0,.45);padding:4px 7px;pointer-events:none}
+
 @media (max-width:920px){
   .about{grid-template-columns:1fr;align-items:start}
   .ink-slogan{position:relative;left:auto;top:auto;transform:rotate(-4deg);margin:8px 0 2px}
@@ -602,6 +611,7 @@ body.loading{overflow:hidden}
 <div class="lb" id="lb" hidden><figure><div id="lbMedia"></div><figcaption><span><img class="lb-sm" src="assets/xerox/lx_smiley.png" alt=""><b id="lbName"></b> <span id="lbSub"></span></span><span class="nav"><button class="x" type="button" id="lbPrev" aria-label="Назад">←</button><button class="x" type="button" id="lbNext" aria-label="Вперёд">→</button><button class="x" type="button" id="lbX">закрыть ✕</button></span></figcaption></figure></div>
 
 <script type="module" src="vitiligo3d.js"></script>
+<script type="module" src="skins3d.js"></script>
 <script>
 (() => {
 const $ = s => document.querySelector(s);
@@ -622,6 +632,7 @@ const TABS = [
     { id:'designEmotes', ru:'смайлики', en:'emotes' } ]},
   { id:'dev', ru:'Разработка', en:'DEV' },
   { id:'3d', ru:'3D', en:'3D' },
+  { id:'skins', ru:'Скины', en:'Skins' },
   { id:'video', ru:'Видео', en:'Video' },
   { id:'music', ru:'Музыка', en:'Music' },
   { id:'characters', ru:'Персонажи', en:'Characters' },
@@ -1275,6 +1286,29 @@ const BUILD = {
       + `<figure class="print" style="--r:${((r()-.5)*4).toFixed(1)}deg"><span class="tape" aria-hidden="true"></span><div class="scr" style="padding-bottom:8px"><video controls playsinline preload="none" poster="${gal[vi].poster}" src="${gal[vi].video}" style="position:static;opacity:1;width:100%;height:auto"></video></div><div class="cap"><b>${esc(V3D[lang])}</b></div></figure>`);
     return { html: layoutGroups([{ id:'r3d', title:'3D', meta:'Blender', items }], r, 2.6), feed, first:'r3d' };
   },
+  skins(r){
+    const L = lang === 'ru';
+    const skins = [
+      { id:'vitiligo', name:'Vitiligo', pedestal:'industrial',
+        ru:'Уличный скин с оранжевой курткой и вторым слоем. Подставка: бетон и угольный металл с огненным кольцом.',
+        en:'Streetwear skin with an orange striped jacket and outer layer. Pedestal: concrete & gunmetal with an ember ring.' },
+      { id:'ivory-vow', name:'Ivory Vow', pedestal:'royal',
+        ru:'Аристократичный скин в цвете слоновой кости и бордо с золотыми рожками. Подставка: тёмный мрамор, бархат и античное золото.',
+        en:'Aristocratic ivory & burgundy skin with golden horns. Pedestal: dark marble, crimson velvet & antique gold.' }
+    ];
+    const hint = L ? 'наведи — крути вручную' : 'hover — drag to rotate';
+    const subLb = L ? 'тяни чтобы крутить · колесо — масштаб' : 'drag to orbit · wheel to zoom';
+    const gal = skins.map(s => ({ isSkin3d:true, skinId:s.id, pedestal:s.pedestal, name:`${s.name} (Minecraft Skin)`, sub: subLb }));
+    let feed = '';
+    const items = skins.map((s, i) => {
+      const k = reg({ act:'lb', gal, i });
+      const inner = `<div class="skin-stage skin-stage--${s.pedestal}" tabindex="0"><div class="skin-3d" data-skin="${s.id}" data-pedestal="${s.pedestal}"></div><span class="skin-hint">${hint}</span></div><div class="cap"><b>${esc(s.name)}<i>*</i></b>${s[lang]}</div><span class="badge">3D</span>`;
+      feed += `<figure class="print" data-k="${k}" style="--r:${((r()-.5)*3).toFixed(1)}deg" tabindex="0"><span class="tape" aria-hidden="true"></span>${inner}</figure>`;
+      return { pw: 360, ph: 490, html:(x, y, rot) => sheetHTML({ k, c:'skins', x, y, r: rot * .45, w: 360, label: s.name, inner }) };
+    });
+    const title = L ? 'скины' : 'skins';
+    return { html: layoutGroups([{ id:'skins', title, meta:`${skins.length} ${T[lang].pcs}`, items }], r, 2.2), feed: feedSec('skins', title, feed), first:'skins' };
+  },
   video(r){
     const gal = VIDEOS.map(v => ({ video:`assets/video/${v.f}.mp4`, poster:`assets/video/${v.f}.webp`, name: v[lang], sub:'/' + (lang === 'ru' ? 'видео' : 'video') }));
     const screen = (v, i) => `<div class="scr"><span class="rec">● REC</span><div class="vid">${imgTag(gal[i].poster, v.w, v.h, v[lang])}<video muted loop playsinline preload="none" src="${gal[i].video}"></video></div><span class="bar"><i></i></span></div><div class="cap"><b>${esc(v[lang])}</b></div>`;
@@ -1408,12 +1442,14 @@ function buildDesk(focus){
     $('#feed').innerHTML = U(out.feed);
     mountIndigoWords($('#feed'));
     if(window.mountVitiligo3D) window.mountVitiligo3D($('#feed'));
+    if(window.mountSkins3D) window.mountSkins3D($('#feed'));
     firstCluster = out.first;
     return;
   }
   world.innerHTML = U(out.html);
   mountIndigoWords(world);
   if(window.mountVitiligo3D) window.mountVitiligo3D(world);
+  if(window.mountSkins3D) window.mountSkins3D(world);
   firstCluster = out.first;
   requestAnimationFrame(() => {
     syncDeskMetrics();
@@ -1534,6 +1570,9 @@ function showLb(dir = 0){
   if(g.is3d){
     m.innerHTML = `<div class="vit3d-lb-box" id="lb3d"></div>`;
     if(window.mountVitiligoLightbox) window.mountVitiligoLightbox($('#lb3d'));
+  } else if(g.isSkin3d){
+    m.innerHTML = `<div class="vit3d-lb-box" id="lb3d"></div>`;
+    if(window.mountSkinLightbox) window.mountSkinLightbox($('#lb3d'), g.skinId, g.pedestal);
   } else {
     m.innerHTML = U(g.video ? `<video src="${g.video}" poster="${g.poster}" controls autoplay playsinline></video>` : `<img src="${g.src}" alt="${esc(g.name || '')}">`);
   }
