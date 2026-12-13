@@ -294,10 +294,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* 3D Minecraft Skins tab (floating sculptures in space, no card/halftone/text) */
 .skin-free{position:absolute;left:0;top:0;transform:translate3d(var(--x),var(--y),0);background:transparent;border:0;box-shadow:none;padding:0;user-select:none;touch-action:none}
-.skin-free-feed{position:relative;width:min(340px,88vw);height:400px;margin:0 auto 20px;background:transparent;touch-action:none}
+.skin-free-feed{position:relative;width:calc(100% - 42px);max-width:340px;height:400px;margin:0 auto 20px 38px;background:transparent;touch-action:none}
 .skin-3d{width:100%;height:100%;outline:none;cursor:grab}
 .skin-3d:active{cursor:grabbing}
 .skin3d-canvas{display:block;width:100%;height:100%;outline:none}
+.skin-mob-scroll{display:none}
+@media (max-width:720px){
+  .skin-mob-scroll{position:fixed;left:8px;top:calc(var(--headh) + 20px);bottom:24px;width:30px;z-index:25;display:flex;flex-direction:column;align-items:center;padding:5px 0 6px;background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 #000;touch-action:none;user-select:none}
+  .skin-mob-scroll .sms-lbl{font:700 8px/1 var(--f-code);letter-spacing:.06em;color:var(--red);margin-bottom:5px;pointer-events:none}
+  .skin-mob-scroll .sms-track{position:relative;flex:1;width:100%;cursor:ns-resize}
+  .skin-mob-scroll .sms-track::before{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:2px;transform:translateX(-50%);background:repeating-linear-gradient(to bottom,var(--ink) 0 4px,transparent 4px 8px);opacity:.45;pointer-events:none}
+  .skin-mob-scroll .sms-thumb{position:absolute;left:3px;right:3px;top:0;height:52px;background:var(--red);border:2px solid var(--ink);box-shadow:2px 2px 0 #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;pointer-events:none}
+  .skin-mob-scroll .sms-thumb i{display:block;width:10px;height:2px;background:#fff}
+}
 
 @media (max-width:920px){
   .about{grid-template-columns:1fr;align-items:start}
@@ -661,9 +670,9 @@ const VIDEOS = [
 ];
 const RANDOM = { ru:'Персонаж, созданный по случайной идее в порыве вдохновения.', en:'A character created from a random idea in a burst of inspiration.' };
 const CHARS = [
-  { name:'Vitiligo', customSrc:'assets/xerox/vitiligo_photo.webp', w:800, h:1200,
-    ru:'Текущий основной маскот. В реальном мире помогает скрываться пришельцам.',
-    en:'Current main mascot. Helps aliens stay hidden in the real world.' },
+  { name:'Vitiligo', is3d:true, model:'vitiligo',
+    ru:'Текущий основной маскот. В реальном мире помогает скрываться пришельцам. Наведи — крутится, клик — открыть в 3D.',
+    en:'Current main mascot. Helps aliens stay hidden in the real world. Hover to spin, click to inspect in 3D.' },
   { name:'Hadashi', is3d:true, model:'hadashi',
     ru:'3D-модель пришельца. Наведи — крутится, клик — открыть в 3D.',
     en:'3D alien model. Hover to spin, click to inspect in 3D.' },
@@ -1271,22 +1280,16 @@ const BUILD = {
     return { html: layoutGroups(groups, r), feed, first: t.sub[0].id };
   },
   '3d'(r){
-    const L = lang === 'ru';
     const gal = [...R3D.map(w => ({ src:`assets/3d/${w[0]}.webp`, sub:'/3D' })), { video:`assets/video/${V3D.f}.mp4`, poster:`assets/video/${V3D.f}.webp`, name:V3D[lang], sub:'/3D' }];
     const vi = R3D.length;
     const items = R3D.map((w, i) => { const pw = 380 * (.9 + r() * .25), k = reg({ act:'lb', gal, i });
       return { pw, ph: pw * w[2] / w[1] + 24, html:(x, y, rot, pw) => sheetHTML({ k, c:'r3d', x, y, r:rot, w:pw, inner: imgTag(gal[i].src, w[1], w[2], w[0]) }) }; });
-    // Handcrafted 3D Vitiligo T-pose model (spins on hover, opens full 3D OrbitControls Lightbox on click!)
-    const kVit = reg({ act:'lb', gal:[{ is3d:true, name:'Vitiligo (3D)', sub: L ? 'модель, созданная собственноручно · тащи чтобы крутить · колесо — масштаб' : 'handcrafted 3D model · drag to orbit · wheel to zoom' }], i:0 });
-    const vitCap = L ? 'Модель, созданная собственноручно. Наведи — крутится, клик — открыть в 3D.' : 'Handcrafted 3D model. Hover to spin, click to inspect in 3D.';
-    const vitInner = `<div class="vit-3d char-vit3d"></div><div class="cap"><b>Vitiligo<i>*</i></b>${vitCap}</div><span class="badge">3D</span>`;
-    items.unshift({ pw: 360, ph: 430, html:(x, y, rot) => sheetHTML({ k:kVit, c:'r3d', x, y, r:rot * .5, w:360, label:'Vitiligo 3D', inner: vitInner }) });
     const vscreen = `<div class="scr"><span class="rec">● REC</span><div class="vid">${imgTag(gal[vi].poster, V3D.w, V3D.h, V3D[lang])}<video muted loop playsinline preload="none" src="${gal[vi].video}"></video></div><span class="bar"><i></i></span></div><div class="cap"><b>${esc(V3D[lang])}</b></div>`;
     const kv = reg({ act:'lb', gal, i:vi });
     const vpw = 320 * (.92 + r() * .16);
     items.push({ pw: vpw, ph: (vpw - 40) * V3D.h / V3D.w + 110, html:(x, y, rot, pw) => sheetHTML({ k:kv, c:'r3d', cls:'vprint', x, y, r:rot, w:pw, inner: vscreen, label: V3D[lang] }) });
-    const feed = feedSec('r3d', '3D', `<figure class="print" data-k="${kVit}" tabindex="0">${vitInner}</figure>`
-      + R3D.map((w, i) => feedPrint(reg({ act:'lb', gal, i }), imgTag(gal[i].src, w[1], w[2], w[0]), '', ((r()-.5)*5).toFixed(1))).join('')
+    const feed = feedSec('r3d', '3D',
+      R3D.map((w, i) => feedPrint(reg({ act:'lb', gal, i }), imgTag(gal[i].src, w[1], w[2], w[0]), '', ((r()-.5)*5).toFixed(1))).join('')
       + `<figure class="print" style="--r:${((r()-.5)*4).toFixed(1)}deg"><span class="tape" aria-hidden="true"></span><div class="scr" style="padding-bottom:8px"><video controls playsinline preload="none" poster="${gal[vi].poster}" src="${gal[vi].video}" style="position:static;opacity:1;width:100%;height:auto"></video></div><div class="cap"><b>${esc(V3D[lang])}</b></div></figure>`);
     return { html: layoutGroups([{ id:'r3d', title:'3D', meta:'Blender', items }], r, 2.6), feed, first:'r3d' };
   },
@@ -1302,6 +1305,7 @@ const BUILD = {
       feed += `<div class="skin-free-feed">${stage}</div>`;
       return { pw: 480, ph: 540, html:(x, y) => `<div class="skin-free" style="--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;width:480px;height:540px">${stage}</div>` };
     });
+    feed += `<div class="skin-mob-scroll" id="skinMobScroll" aria-label="${L ? 'Прокрутка' : 'Scroll'}"><span class="sms-lbl">SCR</span><div class="sms-track" id="skinMobTrack"><div class="sms-thumb" id="skinMobThumb"><i></i><i></i><i></i></div></div></div>`;
     const title = L ? 'скины' : 'skins';
     return { html: layoutGroups([{ id:'skins', title, meta:`${skins.length} ${T[lang].pcs}`, items }], r, 2.2), feed: feedSec('skins', title, feed), first:'skins' };
   },
@@ -1447,6 +1451,7 @@ function buildDesk(focus){
     mountIndigoWords($('#feed'));
     if(window.mountVitiligo3D) window.mountVitiligo3D($('#feed'));
     if(window.mountSkins3D) window.mountSkins3D($('#feed'));
+    initSkinMobScroll();
     firstCluster = out.first;
     return;
   }
@@ -1471,6 +1476,41 @@ function buildDesk(focus){
   });
 }
 function setHint(){ $('#hint').textContent = tab === 'music' ? T[lang].hintMusic : T[lang].hint; }
+let skinMobScrollCleanup = null;
+function initSkinMobScroll(){
+  if(skinMobScrollCleanup){ skinMobScrollCleanup(); skinMobScrollCleanup = null; }
+  const track = $('#skinMobTrack'), thumb = $('#skinMobThumb');
+  if(!track || !thumb) return;
+  const sync = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const maxY = Math.max(0, track.clientHeight - thumb.offsetHeight);
+    const ratio = Math.max(0, Math.min(1, scrollY / maxScroll));
+    thumb.style.transform = `translate3d(0,${(ratio * maxY).toFixed(1)}px,0)`;
+  };
+  const scrollFromClientY = (clientY) => {
+    const rect = track.getBoundingClientRect();
+    const maxY = Math.max(1, rect.height - thumb.offsetHeight);
+    const y = Math.max(0, Math.min(maxY, clientY - rect.top - thumb.offsetHeight / 2));
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    window.scrollTo(0, (y / maxY) * maxScroll);
+    thumb.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`;
+  };
+  let dragging = false;
+  const onDown = e => { dragging = true; track.setPointerCapture(e.pointerId); scrollFromClientY(e.clientY); };
+  const onMove = e => { if(dragging) scrollFromClientY(e.clientY); };
+  const onUp = () => { dragging = false; };
+  track.addEventListener('pointerdown', onDown);
+  track.addEventListener('pointermove', onMove);
+  track.addEventListener('pointerup', onUp);
+  track.addEventListener('pointercancel', onUp);
+  addEventListener('scroll', sync, { passive: true });
+  addEventListener('resize', sync, { passive: true });
+  requestAnimationFrame(sync);
+  skinMobScrollCleanup = () => {
+    removeEventListener('scroll', sync);
+    removeEventListener('resize', sync);
+  };
+}
 $('#feed').addEventListener('click', e => { const p = e.target.closest('[data-k]'); if(p && !e.target.closest('video')) activate(p); });
 world.addEventListener('animationend', e => { if(e.animationName === 'drop' || e.animationName === 'ping') e.target.classList.remove('drop','ping'); });
 

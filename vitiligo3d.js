@@ -273,7 +273,7 @@ window.mountVitiligoLightbox = async function mountVitiligoLightbox(container, m
     container.innerHTML = '<img src="assets/xerox/vitiligo_photo.webp" alt="Vitiligo" style="width:100%;height:100%;object-fit:contain;display:block">';
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(w, h, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -281,7 +281,7 @@ window.mountVitiligoLightbox = async function mountVitiligoLightbox(container, m
 
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.07;
+  controls.dampingFactor = 0.08;
   controls.enablePan = false;
   controls.minDistance = 1.6;
   controls.maxDistance = 6.2;
@@ -290,6 +290,7 @@ window.mountVitiligoLightbox = async function mountVitiligoLightbox(container, m
   let rafId = 0;
   let disposed = false;
   let settleFrames = 0;
+  let inLoop = false;
 
   function cleanup() {
     if (disposed) return;
@@ -303,27 +304,31 @@ window.mountVitiligoLightbox = async function mountVitiligoLightbox(container, m
 
   function loop() {
     rafId = 0;
-    if (!container.isConnected) {
+    if (disposed || !container.isConnected) {
       cleanup();
       return;
     }
     if (document.hidden) return;
+    inLoop = true;
     controls.update();
+    inLoop = false;
     renderer.render(scene, camera);
     if (settleFrames > 0) {
       settleFrames--;
-      rafId = requestAnimationFrame(loop);
+      if (!rafId) rafId = requestAnimationFrame(loop);
     }
   }
 
-  function wake(frames = 90) {
+  function wake(frames = 45) {
     if (disposed) return;
     settleFrames = Math.max(settleFrames, frames);
-    if (!rafId) rafId = requestAnimationFrame(loop);
+    if (!inLoop && !rafId) rafId = requestAnimationFrame(loop);
   }
 
-  controls.addEventListener('change', () => wake(60));
-  controls.addEventListener('start', () => wake(120));
+  controls.addEventListener('change', () => {
+    if (!inLoop) wake(35);
+  });
+  controls.addEventListener('start', () => wake(60));
 
   const ro = new ResizeObserver(() => {
     if (!container.isConnected) {
