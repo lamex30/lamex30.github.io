@@ -1294,7 +1294,7 @@ const BUILD = {
     const items = skins.map(s => {
       const stage = `<div class="skin-3d" data-skin="${s.id}" data-pedestal="${s.pedestal}" tabindex="0"></div>`;
       feed += `<div class="skin-free-feed">${stage}</div>`;
-      return { pw: 420, ph: 520, html:(x, y) => `<div class="skin-free" style="--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;width:420px;height:520px">${stage}</div>` };
+      return { pw: 480, ph: 540, html:(x, y) => `<div class="skin-free" style="--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;width:480px;height:540px">${stage}</div>` };
     });
     const title = L ? 'скины' : 'skins';
     return { html: layoutGroups([{ id:'skins', title, meta:`${skins.length} ${T[lang].pcs}`, items }], r, 2.2), feed: feedSec('skins', title, feed), first:'skins' };

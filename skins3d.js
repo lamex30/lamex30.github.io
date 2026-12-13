@@ -152,19 +152,19 @@ function buildMinecraftSkin(THREE, texture, poseVariant = 'vitiligo') {
   lLegGroup.add(lLegBase, lLegOuter);
   root.add(lLegGroup);
 
-  // Subtle natural hero stance per skin
+  // Relaxed, natural showcase stance (negative Z on right arm, positive Z on left arm = outward away from torso)
   if (poseVariant === 'ivory-vow') {
-    headGroup.rotation.set(0.03, -0.06, 0.02);
-    rArmGroup.rotation.set(0.06, 0, 0.08);
-    lArmGroup.rotation.set(-0.08, 0, -0.08);
-    rLegGroup.rotation.set(-0.04, 0, 0.02);
-    lLegGroup.rotation.set(0.05, 0, -0.02);
+    headGroup.rotation.set(0.02, -0.08, 0.02);
+    rArmGroup.rotation.set(0.04, 0, -0.08);
+    lArmGroup.rotation.set(-0.06, 0, 0.08);
+    rLegGroup.rotation.set(-0.03, 0, -0.015);
+    lLegGroup.rotation.set(0.04, 0, 0.015);
   } else {
-    headGroup.rotation.set(0.02, 0.06, -0.02);
-    rArmGroup.rotation.set(-0.08, 0, 0.09);
-    lArmGroup.rotation.set(0.09, 0, -0.07);
-    rLegGroup.rotation.set(0.05, 0, 0.02);
-    lLegGroup.rotation.set(-0.05, 0, -0.02);
+    headGroup.rotation.set(0.01, 0.07, -0.01);
+    rArmGroup.rotation.set(-0.06, 0, -0.07);
+    lArmGroup.rotation.set(0.07, 0, 0.07);
+    rLegGroup.rotation.set(0.04, 0, -0.015);
+    lLegGroup.rotation.set(-0.04, 0, 0.015);
   }
 
   return root;
@@ -181,24 +181,24 @@ function buildPedestal(THREE, kind) {
     const goldMat = new THREE.MeshStandardMaterial({ color: 0xd9b568, roughness: 0.22, metalness: 0.88 });
     const topMat = new THREE.MeshStandardMaterial({ color: 0x380f1a, roughness: 0.48, metalness: 0.12 });
 
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.0, 0.14, 48), marbleMat);
-    base.position.y = -0.22;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.84, 0.13, 48), marbleMat);
+    base.position.y = -0.21;
 
-    const lowerRing = new THREE.Mesh(new THREE.TorusGeometry(0.90, 0.022, 14, 64), goldMat);
+    const lowerRing = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.02, 14, 64), goldMat);
     lowerRing.rotation.x = Math.PI / 2;
-    lowerRing.position.y = -0.15;
+    lowerRing.position.y = -0.145;
 
-    const tier = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.78, 0.11, 48), crimsonMat);
-    tier.position.y = -0.095;
+    const tier = new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.65, 0.10, 48), crimsonMat);
+    tier.position.y = -0.09;
 
-    const upperRing = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.018, 12, 64), goldMat);
+    const upperRing = new THREE.Mesh(new THREE.TorusGeometry(0.60, 0.016, 12, 64), goldMat);
     upperRing.rotation.x = Math.PI / 2;
     upperRing.position.y = -0.04;
 
-    const inlay = new THREE.Mesh(new THREE.CylinderGeometry(0.67, 0.67, 0.03, 48), topMat);
+    const inlay = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.03, 48), topMat);
     inlay.position.y = -0.025;
 
-    const innerGold = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.008, 10, 48), goldMat);
+    const innerGold = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.008, 10, 48), goldMat);
     innerGold.rotation.x = Math.PI / 2;
     innerGold.position.y = -0.008;
 
@@ -216,25 +216,25 @@ function buildPedestal(THREE, kind) {
       metalness: 0.2,
     });
 
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 1.04, 0.15, 8), concreteMat);
-    base.position.y = -0.215;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.86, 0.14, 8), concreteMat);
+    base.position.y = -0.21;
 
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.82, 0.09, 8), metalMat);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.69, 0.09, 8), metalMat);
     collar.position.y = -0.095;
 
-    const emberRing = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.02, 12, 48), emberMat);
+    const emberRing = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.018, 12, 48), emberMat);
     emberRing.rotation.x = Math.PI / 2;
     emberRing.position.y = -0.138;
 
-    const topPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.70, 0.04, 8), slateMat);
+    const topPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.57, 0.59, 0.04, 8), slateMat);
     topPlate.position.y = -0.03;
 
     // Corner rivets on the octagonal concrete rim
-    const rivetGeo = new THREE.CylinderGeometry(0.028, 0.028, 0.035, 6);
+    const rivetGeo = new THREE.CylinderGeometry(0.024, 0.024, 0.032, 6);
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
       const rivet = new THREE.Mesh(rivetGeo, metalMat);
-      rivet.position.set(Math.cos(a) * 0.87, -0.13, Math.sin(a) * 0.87);
+      rivet.position.set(Math.cos(a) * 0.72, -0.13, Math.sin(a) * 0.72);
       group.add(rivet);
     }
 
@@ -293,7 +293,7 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
   const h = container.clientHeight || (isLightbox ? 560 : 380);
 
   const camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 30);
-  camera.position.set(0, 1.05, isLightbox ? 4.35 : 4.55);
+  camera.position.set(0, 1.15, isLightbox ? 4.8 : 5.35);
 
   let renderer;
   try {
@@ -313,7 +313,7 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
   addSkinLights(THREE, scene, pedestal);
 
   const controls = new OrbitControls(camera, canvas);
-  controls.target.set(0, 0.88, 0);
+  controls.target.set(0, 0.82, 0);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
