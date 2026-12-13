@@ -444,8 +444,8 @@ function build2DPedestal(THREE, kind) {
   return {
     group,
     plaque,
-    nextFrame() {
-      frameIdx = (frameIdx + 1) % frames.length;
+    stepFrame(dir = 1) {
+      frameIdx = (frameIdx + (dir >= 0 ? 1 : frames.length - 1)) % frames.length;
       plaqueMat.map = frames[frameIdx];
       plaqueMat.needsUpdate = true;
     },
@@ -614,9 +614,28 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
     renderer.dispose();
   }
 
-  let steppedAzimuth = 0;
+  let userDragging = false;
+  let manualCoast = false;
+  controls.addEventListener('start', () => {
+    userDragging = true;
+    manualCoast = true;
+  });
+  controls.addEventListener('end', () => {
+    userDragging = false;
+  });
+
+  let prevAzimuth = 0;
+  let prevTime = 0;
+  let spinAccum = 0;
+  let steppedLag = 0;
   let lastStepTime = 0;
-  const PLAQUE_STEP_MS = 1000 / 6; // 6 FPS hand-drawn cel-animation feel for the 2D plaque
+  let spinEnergy = 0; // 0..1 smoothed reaction to manual spin speed/force
+
+  function wrapDelta(d) {
+    if (d > Math.PI) return d - Math.PI * 2;
+    if (d < -Math.PI) return d + Math.PI * 2;
+    return d;
+  }
 
   function loop(now = performance.now()) {
     rafId = 0;
@@ -625,17 +644,60 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
       return;
     }
     if (document.hidden || !visible) return;
+    const dt = prevTime ? Math.min((now - prevTime) / 1000, 0.05) : 1 / 60;
+    prevTime = now;
+
     controls.update();
 
-    // Skin glides smoothly at 60 FPS; 2D amorphous plaque boils & steps at 6 FPS
     if (plaqueCtrl) {
       const az = controls.getAzimuthalAngle();
-      if (!lastStepTime || now - lastStepTime >= PLAQUE_STEP_MS) {
-        steppedAzimuth = az;
-        lastStepTime = now;
-        plaqueCtrl.nextFrame();
+      const dAz = wrapDelta(az - prevAzimuth);
+      prevAzimuth = az;
+
+      const absDelta = Math.abs(dAz);
+      const isManualSpin = userDragging || (manualCoast && absDelta > 0.0012);
+      if (!userDragging && absDelta <= 0.0012) {
+        manualCoast = false;
       }
-      plaqueCtrl.group.rotation.y = az - steppedAzimuth;
+
+      if (isManualSpin) {
+        // Angular speed in rad/s -> normalized energy 0..1
+        const speed = absDelta / Math.max(dt, 0.004);
+        const targetEnergy = Math.min(1, speed / 7.5);
+        spinEnergy += (targetEnergy - spinEnergy) * Math.min(1, dt * 14);
+
+        // Advance 2D frames proportionally to manual rotation distance & direction
+        // Higher force/speed lowers the angle threshold so fast flicks rip through frames
+        const stepThreshold = 0.22 - spinEnergy * 0.11;
+        spinAccum += absDelta;
+        if (spinAccum >= stepThreshold) {
+          const steps = Math.min(2, Math.floor(spinAccum / stepThreshold));
+          spinAccum -= steps * stepThreshold;
+          for (let s = 0; s < steps; s++) {
+            plaqueCtrl.stepFrame(dAz >= 0 ? 1 : -1);
+          }
+          // Snap rotational lag on frame tick (stepped 2D cel inertia)
+          steppedLag = Math.max(-0.42, Math.min(0.42, -dAz * (3.5 + spinEnergy * 5)));
+          lastStepTime = now;
+        } else if (now - lastStepTime > 90) {
+          steppedLag *= 0.82;
+        }
+      } else {
+        // Idle / auto-rotate: no frame boiling, smoothly settle back to rest
+        spinAccum = 0;
+        spinEnergy *= Math.max(0, 1 - dt * 7);
+        steppedLag *= Math.max(0, 1 - dt * 9);
+        if (spinEnergy < 0.005) spinEnergy = 0;
+        if (Math.abs(steppedLag) < 0.002) steppedLag = 0;
+      }
+
+      // Apply force-reactive squash/stretch scale & rotational whip lag to the 2D plaque
+      const baseScale = 1 + spinEnergy * 0.22;
+      const stretchX = baseScale * (1 + spinEnergy * 0.08);
+      const stretchZ = baseScale * (1 - spinEnergy * 0.05);
+      plaqueCtrl.group.scale.set(stretchX, 1, stretchZ);
+      plaqueCtrl.group.rotation.y = steppedLag;
+      plaqueCtrl.plaque.position.y = -0.01 - spinEnergy * 0.025;
     }
 
     renderer.render(scene, camera);
@@ -653,8 +715,8 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
     stage.add(plaqueCtrl.group);
     stage.add(buildMinecraftSkin(THREE, texture, skinId));
     scene.add(stage);
-    steppedAzimuth = controls.getAzimuthalAngle();
-    lastStepTime = performance.now();
+    prevAzimuth = controls.getAzimuthalAngle();
+    prevTime = performance.now();
     renderer.render(scene, camera);
     rafId = requestAnimationFrame(loop);
   } catch {
