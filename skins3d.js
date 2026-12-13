@@ -170,14 +170,45 @@ function buildMinecraftSkin(THREE, texture, poseVariant = 'vitiligo') {
   return root;
 }
 
-// Crisp pixel-art CanvasTexture helper (matches Minecraft 16px aesthetic)
-function makePixelTex(THREE, w, h, draw) {
+// Crisp pixel-art CanvasTexture helper with subtle Xerox Bayer 4x4 halftone & ragged ink grit
+const BAYER4 = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+];
+
+function makePixelTex(THREE, w, h, draw, halftoneStrength = 0.24) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   const ctx = c.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   draw(ctx, w, h);
+
+  // Subtle Bayer halftone + ragged edge speckle for Xerox-zine pedestal stylization
+  if (halftoneStrength > 0) {
+    const img = ctx.getImageData(0, 0, w, h);
+    const d = img.data;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const idx = (y * w + x) * 4;
+        if (d[idx + 3] < 10) continue;
+        const b = BAYER4[y & 3][x & 3] / 16; // 0..1
+        const edge = x === 0 || y === 0 || x === w - 1 || y === h - 1;
+        const grain = (b - 0.5) * 2 * halftoneStrength * 255;
+        // Occasional crisp ink halftone dot & ragged edge chip
+        const dot = (x % 2 === 0 && y % 2 === 0 && b < 0.28) ? -34 : 0;
+        const tear = edge && ((x * 13 + y * 29) & 3) === 0 ? -48 : 0;
+        const delta = grain + dot + tear;
+        d[idx] = Math.max(0, Math.min(255, d[idx] + delta));
+        d[idx + 1] = Math.max(0, Math.min(255, d[idx + 1] + delta));
+        d[idx + 2] = Math.max(0, Math.min(255, d[idx + 2] + delta));
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
   const tex = new THREE.CanvasTexture(c);
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestFilter;
@@ -185,6 +216,54 @@ function makePixelTex(THREE, w, h, draw) {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;
+}
+
+// Ragged halftone Xerox ink-tear trim strip (alpha-cutout jagged paper/halftone edge)
+function makeRaggedHalftoneTex(THREE, accentHex) {
+  const c = document.createElement('canvas');
+  c.width = 32;
+  c.height = 12;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 32, 12);
+  for (let x = 0; x < 32; x++) {
+    const tearDepth = 4 + (((x * 17 + 5) ^ (x * 7)) % 7);
+    for (let y = 0; y < tearDepth; y++) {
+      const b = BAYER4[y & 3][x & 3] / 16;
+      if (y > tearDepth - 3 && b > 0.55) continue; // ragged halftone dithered bottom edge
+      ctx.fillStyle = (y === 0 || (b < 0.35 && y > 1)) ? '#101012' : accentHex;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function addRaggedSkirt(parent, THREE, w, d, yTop, accentHex) {
+  const tex = makeRaggedHalftoneTex(THREE, accentHex);
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    alphaTest: 0.2,
+    side: THREE.DoubleSide,
+  });
+  const h = 0.22;
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  front.position.set(0, yTop - h / 2, d / 2 + 0.006);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  back.position.set(0, yTop - h / 2, -d / 2 - 0.006);
+  back.rotation.y = Math.PI;
+  const left = new THREE.Mesh(new THREE.PlaneGeometry(d, h), mat);
+  left.position.set(-w / 2 - 0.006, yTop - h / 2, 0);
+  left.rotation.y = -Math.PI / 2;
+  const right = new THREE.Mesh(new THREE.PlaneGeometry(d, h), mat);
+  right.position.set(w / 2 + 0.006, yTop - h / 2, 0);
+  right.rotation.y = Math.PI / 2;
+  parent.add(front, back, left, right);
 }
 
 function addBox(parent, THREE, mat, w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) {
@@ -325,10 +404,11 @@ function buildPedestal(THREE, kind) {
     addBox(group, THREE, ivoryMat, 0.10, 0.07, 0.09, -0.34, 0.035, -0.52, 0, 0.4, 0.15);
     addBox(group, THREE, ivoryMat, 0.08, 0.05, 0.07, 0.36, 0.025, -0.48, 0.1, -0.5, 0);
 
-    // Warm candlelight glow
+    // Warm candlelight glow + ragged Xerox halftone skirt around lower plinth
     const candleGlow = new THREE.PointLight(0xffb44c, 0.9, 2.6);
     candleGlow.position.set(0.35, 0.65, -0.25);
     group.add(candleGlow);
+    addRaggedSkirt(group, THREE, 1.50, 1.46, -0.22, '#6b1328');
   } else {
     // VITILIGO: Ripped-out Urban Asphalt Curb & Hazard Street Chunk — raw concrete sidewalk,
     // safety-orange/black diagonal hazard plate, voxel traffic cone, exposed rebar & street stencil.
@@ -437,9 +517,10 @@ function buildPedestal(THREE, kind) {
     addBox(group, THREE, hazardMat, 0.36, 0.12, 0.035, bx - 0.06, 0.74, bz + 0.04, 0, -0.22, -0.06);
     addBox(group, THREE, redTagMat, 0.10, 0.12, 0.04, bx - 0.18, 0.74, bz + 0.045, 0, -0.22, -0.06);
 
-    // Scattered concrete debris voxels
+    // Scattered concrete debris voxels + ragged Xerox halftone skirt around asphalt slab
     addBox(group, THREE, concreteMat, 0.10, 0.06, 0.09, 0.54, 0.03, 0.42, 0, 0.5, 0);
     addBox(group, THREE, darkRockMat, 0.07, 0.05, 0.07, -0.50, 0.025, 0.48, 0.15, -0.3, 0);
+    addRaggedSkirt(group, THREE, 1.34, 1.26, -0.13, '#ff5a16');
   }
 
   return group;
@@ -627,7 +708,12 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
     renderer.dispose();
   }
 
-  function loop() {
+  let pedestalGroup = null;
+  let steppedAzimuth = 0;
+  let lastStepTime = 0;
+  const PEDESTAL_STEP_MS = 1000 / 12; // 12 FPS stop-motion stylization for pedestal only
+
+  function loop(now = performance.now()) {
     rafId = 0;
     if (!container.isConnected) {
       cleanup();
@@ -635,6 +721,17 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
     }
     if (document.hidden || !visible) return;
     controls.update();
+
+    // Skin rotates smoothly at 60 FPS with camera; pedestal steps at 12 FPS
+    if (pedestalGroup) {
+      const az = controls.getAzimuthalAngle();
+      if (!lastStepTime || now - lastStepTime >= PEDESTAL_STEP_MS) {
+        steppedAzimuth = az;
+        lastStepTime = now;
+      }
+      pedestalGroup.rotation.y = az - steppedAzimuth;
+    }
+
     renderer.render(scene, camera);
     rafId = requestAnimationFrame(loop);
   }
@@ -647,9 +744,12 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
     }
     const stage = new THREE.Group();
     stage.add(buildGroundShadow(THREE));
-    stage.add(buildPedestal(THREE, pedestal));
+    pedestalGroup = buildPedestal(THREE, pedestal);
+    stage.add(pedestalGroup);
     stage.add(buildMinecraftSkin(THREE, texture, skinId));
     scene.add(stage);
+    steppedAzimuth = controls.getAzimuthalAngle();
+    lastStepTime = performance.now();
     renderer.render(scene, camera);
     rafId = requestAnimationFrame(loop);
   } catch {

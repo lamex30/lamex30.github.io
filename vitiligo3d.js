@@ -433,20 +433,22 @@ window.mountVitiligoLightbox = async function mountVitiligoLightbox(container, m
       }
       let tris = 0;
       let verts = 0;
+      const sourceMeshes = [];
       wrap.traverse((obj) => {
-        if (obj.isMesh && obj.geometry) {
-          const pos = obj.geometry.attributes.position;
-          const idx = obj.geometry.index;
-          if (pos) verts += pos.count;
-          tris += idx ? Math.floor(idx.count / 3) : (pos ? Math.floor(pos.count / 3) : 0);
-
-          const wire = new THREE.Mesh(obj.geometry, wireMat);
-          wire.visible = false;
-          wire.frustumCulled = false;
-          obj.add(wire);
-          meshEntries.push({ mesh: obj, origMat: obj.material, wire });
-        }
+        if (obj.isMesh && obj.geometry) sourceMeshes.push(obj);
       });
+      for (const obj of sourceMeshes) {
+        const pos = obj.geometry.attributes.position;
+        const idx = obj.geometry.index;
+        if (pos) verts += pos.count;
+        tris += idx ? Math.floor(idx.count / 3) : (pos ? Math.floor(pos.count / 3) : 0);
+
+        const wire = new THREE.Mesh(obj.geometry, wireMat);
+        wire.visible = false;
+        wire.frustumCulled = false;
+        obj.add(wire);
+        meshEntries.push({ mesh: obj, origMat: obj.material, wire });
+      }
       statsEl.textContent = `TRIS: ${tris.toLocaleString('ru-RU')} · VERTS: ${verts.toLocaleString('ru-RU')}`;
 
       modelSize = size;
