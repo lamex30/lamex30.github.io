@@ -445,6 +445,31 @@ function buildPedestal(THREE, kind) {
   return group;
 }
 
+// Soft grounded contact shadow plane underneath the pedestal
+function buildGroundShadow(THREE) {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 8, 64, 64, 62);
+  g.addColorStop(0.0, 'rgba(0,0,0,0.34)');
+  g.addColorStop(0.45, 'rgba(0,0,0,0.18)');
+  g.addColorStop(0.78, 'rgba(0,0,0,0.05)');
+  g.addColorStop(1.0, 'rgba(0,0,0,0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    depthWrite: false,
+  });
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 2.55), mat);
+  plane.rotation.x = -Math.PI / 2;
+  plane.position.y = -0.37;
+  return plane;
+}
+
 function addSkinLights(THREE, scene, pedestal) {
   scene.add(new THREE.HemisphereLight(0xffffff, 0xc8c8c4, 1.15));
 
@@ -513,8 +538,12 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
   controls.enableZoom = isLightbox;
   controls.minDistance = 2.2;
   controls.maxDistance = 7.0;
-  controls.minPolarAngle = Math.PI * 0.18;
-  controls.maxPolarAngle = Math.PI * 0.62;
+  // Lock vertical angle to the exact default polar angle (horizontal 360° orbit only)
+  const dy = camera.position.y - controls.target.y;
+  const dz = camera.position.z - controls.target.z;
+  const lockedPolar = Math.acos(dy / Math.hypot(dy, dz));
+  controls.minPolarAngle = lockedPolar;
+  controls.maxPolarAngle = lockedPolar;
   controls.autoRotate = true;
   controls.autoRotateSpeed = 2.4;
 
@@ -617,6 +646,7 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
       return;
     }
     const stage = new THREE.Group();
+    stage.add(buildGroundShadow(THREE));
     stage.add(buildPedestal(THREE, pedestal));
     stage.add(buildMinecraftSkin(THREE, texture, skinId));
     scene.add(stage);

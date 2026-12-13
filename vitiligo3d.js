@@ -292,6 +292,22 @@ window.mountVitiligoLightbox = async function mountVitiligoLightbox(container, m
   canvas.className = 'vit3d-lb-canvas';
   container.appendChild(canvas);
 
+  // Solid / wireframe toggle button + polygon counter HUD
+  const solidBtn = document.createElement('button');
+  solidBtn.type = 'button';
+  solidBtn.className = 'vit3d-solid-btn';
+  solidBtn.textContent = 'SOLID';
+  solidBtn.setAttribute('aria-pressed', 'false');
+  container.appendChild(solidBtn);
+
+  const statsEl = document.createElement('div');
+  statsEl.className = 'vit3d-stats';
+  statsEl.hidden = true;
+  container.appendChild(statsEl);
+
+  // Prevent pointerdown on button from starting OrbitControls drag
+  solidBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xeeeeea);
   const w = container.clientWidth || 720;
@@ -376,12 +392,63 @@ window.mountVitiligoLightbox = async function mountVitiligoLightbox(container, m
   ro.observe(container);
 
   const targetModel = container.dataset.model || modelName || 'vitiligo';
+  let solidMode = false;
+  const meshEntries = [];
+  const solidMat = new THREE.MeshStandardMaterial({
+    color: 0xb6b6b2,
+    roughness: 0.72,
+    metalness: 0.05,
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1,
+  });
+  const wireMat = new THREE.MeshBasicMaterial({
+    color: 0x111111,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.42,
+  });
+
+  function applySolidMode() {
+    solidBtn.classList.toggle('on', solidMode);
+    solidBtn.setAttribute('aria-pressed', String(solidMode));
+    statsEl.hidden = !solidMode;
+    for (const entry of meshEntries) {
+      entry.mesh.material = solidMode ? solidMat : entry.origMat;
+      entry.wire.visible = solidMode;
+    }
+  }
+
+  solidBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    solidMode = !solidMode;
+    applySolidMode();
+  });
+
   loadModelInstance(targetModel)
     .then(({ wrap, size }) => {
       if (disposed || !container.isConnected) {
         cleanup();
         return;
       }
+      let tris = 0;
+      let verts = 0;
+      wrap.traverse((obj) => {
+        if (obj.isMesh && obj.geometry) {
+          const pos = obj.geometry.attributes.position;
+          const idx = obj.geometry.index;
+          if (pos) verts += pos.count;
+          tris += idx ? Math.floor(idx.count / 3) : (pos ? Math.floor(pos.count / 3) : 0);
+
+          const wire = new THREE.Mesh(obj.geometry, wireMat);
+          wire.visible = false;
+          wire.frustumCulled = false;
+          obj.add(wire);
+          meshEntries.push({ mesh: obj, origMat: obj.material, wire });
+        }
+      });
+      statsEl.textContent = `TRIS: ${tris.toLocaleString('ru-RU')} · VERTS: ${verts.toLocaleString('ru-RU')}`;
+
       modelSize = size;
       fitLbCamera();
       scene.add(wrap);
