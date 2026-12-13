@@ -337,7 +337,7 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
   let rafId = 0;
   let disposed = false;
 
-  const hoverTarget = isLightbox ? container : (container.closest('.skin-stage') || container);
+  const hoverTarget = container;
 
   function syncAutoRotate() {
     controls.autoRotate = !(hovered || focused);

@@ -292,14 +292,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* 3D Vitiligo inside Characters tab */
 .char-vit3d{width:100%;height:320px;background:radial-gradient(circle at 50% 45%,#ffffff 0%,#e4e4e0 100%);border-bottom:2px solid var(--ink)}
 
-/* 3D Minecraft Skins tab */
-.skin-stage{position:relative;width:100%;height:380px;overflow:hidden;border-bottom:2px solid var(--ink);cursor:grab}
-.skin-stage:active{cursor:grabbing}
-.skin-stage--industrial{background:radial-gradient(circle at 50% 42%,#2a2422 0%,#151416 78%,#0e0e10 100%)}
-.skin-stage--royal{background:radial-gradient(circle at 50% 42%,#351822 0%,#1a0d13 78%,#10080c 100%)}
-.skin-3d{width:100%;height:100%}
-.skin3d-canvas{display:block;width:100%;height:100%}
-.skin-hint{position:absolute;left:10px;bottom:8px;z-index:3;font:400 11px/1 var(--f-code);letter-spacing:.03em;color:rgba(255,255,255,.68);background:rgba(0,0,0,.45);padding:4px 7px;pointer-events:none}
+/* 3D Minecraft Skins tab (floating sculptures in space, no card/halftone/text) */
+.skin-free{position:absolute;left:0;top:0;transform:translate3d(var(--x),var(--y),0);background:transparent;border:0;box-shadow:none;padding:0;user-select:none;touch-action:none}
+.skin-free-feed{position:relative;width:100%;height:440px;margin:0 0 18px;background:transparent;touch-action:none}
+.skin-3d{width:100%;height:100%;outline:none;cursor:grab}
+.skin-3d:active{cursor:grabbing}
+.skin3d-canvas{display:block;width:100%;height:100%;outline:none}
 
 @media (max-width:920px){
   .about{grid-template-columns:1fr;align-items:start}
@@ -1289,22 +1287,14 @@ const BUILD = {
   skins(r){
     const L = lang === 'ru';
     const skins = [
-      { id:'vitiligo', name:'Vitiligo', pedestal:'industrial',
-        ru:'Уличный скин с оранжевой курткой и вторым слоем. Подставка: бетон и угольный металл с огненным кольцом.',
-        en:'Streetwear skin with an orange striped jacket and outer layer. Pedestal: concrete & gunmetal with an ember ring.' },
-      { id:'ivory-vow', name:'Ivory Vow', pedestal:'royal',
-        ru:'Аристократичный скин в цвете слоновой кости и бордо с золотыми рожками. Подставка: тёмный мрамор, бархат и античное золото.',
-        en:'Aristocratic ivory & burgundy skin with golden horns. Pedestal: dark marble, crimson velvet & antique gold.' }
+      { id:'vitiligo', pedestal:'industrial' },
+      { id:'ivory-vow', pedestal:'royal' }
     ];
-    const hint = L ? 'наведи — крути вручную' : 'hover — drag to rotate';
-    const subLb = L ? 'тяни чтобы крутить · колесо — масштаб' : 'drag to orbit · wheel to zoom';
-    const gal = skins.map(s => ({ isSkin3d:true, skinId:s.id, pedestal:s.pedestal, name:`${s.name} (Minecraft Skin)`, sub: subLb }));
     let feed = '';
-    const items = skins.map((s, i) => {
-      const k = reg({ act:'lb', gal, i });
-      const inner = `<div class="skin-stage skin-stage--${s.pedestal}" tabindex="0"><div class="skin-3d" data-skin="${s.id}" data-pedestal="${s.pedestal}"></div><span class="skin-hint">${hint}</span></div><div class="cap"><b>${esc(s.name)}<i>*</i></b>${s[lang]}</div><span class="badge">3D</span>`;
-      feed += `<figure class="print" data-k="${k}" style="--r:${((r()-.5)*3).toFixed(1)}deg" tabindex="0"><span class="tape" aria-hidden="true"></span>${inner}</figure>`;
-      return { pw: 360, ph: 490, html:(x, y, rot) => sheetHTML({ k, c:'skins', x, y, r: rot * .45, w: 360, label: s.name, inner }) };
+    const items = skins.map(s => {
+      const stage = `<div class="skin-3d" data-skin="${s.id}" data-pedestal="${s.pedestal}" tabindex="0"></div>`;
+      feed += `<div class="skin-free-feed">${stage}</div>`;
+      return { pw: 420, ph: 520, html:(x, y) => `<div class="skin-free" style="--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;width:420px;height:520px">${stage}</div>` };
     });
     const title = L ? 'скины' : 'skins';
     return { html: layoutGroups([{ id:'skins', title, meta:`${skins.length} ${T[lang].pcs}`, items }], r, 2.2), feed: feedSec('skins', title, feed), first:'skins' };
