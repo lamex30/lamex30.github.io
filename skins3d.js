@@ -158,6 +158,12 @@ function buildMinecraftSkin(THREE, texture, poseVariant = 'vitiligo') {
     lArmGroup.rotation.set(-0.06, 0, 0.08);
     rLegGroup.rotation.set(-0.03, 0, -0.015);
     lLegGroup.rotation.set(0.04, 0, 0.015);
+  } else if (poseVariant === 'y2k-cargo') {
+    headGroup.rotation.set(-0.02, 0.1, 0.03);
+    rArmGroup.rotation.set(-0.05, 0, -0.1);
+    lArmGroup.rotation.set(0.08, 0, 0.09);
+    rLegGroup.rotation.set(-0.04, 0, -0.02);
+    lLegGroup.rotation.set(0.05, 0, 0.02);
   } else {
     headGroup.rotation.set(0.01, 0.07, -0.01);
     rArmGroup.rotation.set(-0.06, 0, -0.07);
@@ -257,7 +263,8 @@ function build2DPlaqueFrames(THREE, kind) {
     c.width = SIZE;
     c.height = SIZE;
     const ctx = c.getContext('2d');
-    const rand = seededRand((kind === 'royal' ? 7711 : 3317) + f * 997);
+    const seedBase = kind === 'royal' ? 7711 : kind === 'y2k' ? 5197 : 3317;
+    const rand = seededRand(seedBase + f * 997);
     const cx = SIZE / 2;
     const cy = SIZE / 2;
     const phase = f * 0.14; // slight boil per frame
@@ -320,6 +327,117 @@ function build2DPlaqueFrames(THREE, kind) {
         ctx.fillStyle = i % 3 === 0 ? '#e5c26b' : '#1a080f';
         ctx.beginPath();
         ctx.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 1.8 + rand() * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (kind === 'y2k') {
+      // Y2K LEATHER CARGO: Liquid-chrome & cyber-pink risograph zine plaque with orbital ring,
+      // cargo stitch tracks, chrome rivets & 6-frame hand-drawn boil
+      const jx = (rand() - 0.5) * 4.5;
+      const jy = (rand() - 0.5) * 4.5;
+
+      // Misregistered Y2K cyber-pink risograph backing blob
+      ctx.save();
+      traceAmorphousBlob(ctx, cx - 7 + jx, cy + 6 + jy, 89, 24, rand, false, phase + 0.7);
+      ctx.fillStyle = '#f279b0';
+      ctx.fill();
+      ctx.restore();
+
+      // Secondary offset chrome-silver lip
+      ctx.save();
+      traceAmorphousBlob(ctx, cx + 6 + jx * 0.7, cy - 5 + jy * 0.7, 86, 24, rand, false, phase + 1.1);
+      ctx.fillStyle = '#cfd7e6';
+      ctx.fill();
+      ctx.restore();
+
+      // Main deep midnight denim-slate amorphous plaque
+      ctx.save();
+      traceAmorphousBlob(ctx, cx + jx * 0.5, cy + jy * 0.5, 84, 24, rand, false, phase);
+      ctx.fillStyle = '#1b202e';
+      ctx.fill();
+      ctx.clip();
+
+      // Inner washed graphite-indigo pool
+      traceAmorphousBlob(ctx, cx + 4, cy - 3, 62, 20, rand, false, phase + 1.6);
+      ctx.fillStyle = '#2d3548';
+      ctx.fill();
+
+      // Fine Y2K risograph halftone dots (liquid chrome & tinted pink)
+      drawHalftoneDots(ctx, SIZE, 10, 'rgba(220, 228, 245, 0.30)', (f % 3) * 1.6, ((f + 1) % 3) * 1.4, true);
+      drawHalftoneDots(ctx, SIZE, 14, 'rgba(242, 121, 176, 0.40)', -(f % 2) * 2.2, (f % 3) * 1.5, true);
+
+      // Parallel cargo-stitch dashed seam tracks across lower-left quadrant
+      ctx.save();
+      ctx.strokeStyle = 'rgba(224, 232, 246, 0.78)';
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([8, 5]);
+      for (let k = 0; k < 2; k++) {
+        const off = k * 11 + (rand() - 0.5) * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 86, cy + 16 + off);
+        ctx.lineTo(cx - 8 + off, cy + 88);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      ctx.restore();
+
+      // Double-pass hand-sketched boiling contour (deep ink + liquid chrome inner rim)
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      traceAmorphousBlob(ctx, cx + jx * 0.5, cy + jy * 0.5, 84, 24, rand, false, phase);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#0b0e17';
+      ctx.stroke();
+
+      traceAmorphousBlob(ctx, cx + (rand() - 0.5) * 3, cy + (rand() - 0.5) * 3, 75, 24, rand, false, phase + 0.18);
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = '#dce3f0';
+      ctx.stroke();
+
+      // Swooping Y2K orbital chrome ring slicing diagonally across the plaque perimeter
+      ctx.save();
+      ctx.translate(cx + jx * 0.4, cy + jy * 0.4);
+      ctx.rotate(-0.48 + (rand() - 0.5) * 0.04);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 108 + (rand() - 0.5) * 3, 44 + (rand() - 0.5) * 3, 0, 0, Math.PI * 2);
+      ctx.lineWidth = 5.5;
+      ctx.strokeStyle = '#0b0e17';
+      ctx.stroke();
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = '#e5ebf7';
+      ctx.stroke();
+      ctx.restore();
+
+      // Boiling Y2K 4-point chrome & rose-pink cyber-stars around perimeter
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + 0.35 + f * 0.1 + rand() * 0.2;
+        const rr = 96 + rand() * 17;
+        const sx = cx + Math.cos(a) * rr;
+        const sy = cy + Math.sin(a) * rr;
+        const starR = i % 2 === 0 ? 7 + rand() * 4.5 : 5 + rand() * 3.5;
+        drawFourPointStar(ctx, sx + 1.5, sy + 1.5, starR, '#0b0e17');
+        drawFourPointStar(ctx, sx, sy, starR, i % 2 === 0 ? '#e5ebf7' : '#f279b0');
+      }
+
+      // Hollow chrome grommet rivets (leather jacket / cargo hardware motif) & ink flecks
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 + 0.8 + rand() * 0.3;
+        const rr = 92 + rand() * 16;
+        const rx = cx + Math.cos(a) * rr;
+        const ry = cy + Math.sin(a) * rr;
+        ctx.beginPath();
+        ctx.arc(rx, ry, 4.2 + rand() * 1.4, 0, Math.PI * 2);
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = i % 2 === 0 ? '#0b0e17' : '#f279b0';
+        ctx.stroke();
+      }
+      for (let i = 0; i < 9; i++) {
+        const a = rand() * Math.PI * 2;
+        const rr = 88 + rand() * 24;
+        ctx.fillStyle = i % 3 === 0 ? '#f279b0' : i % 3 === 1 ? '#dce3f0' : '#121622';
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 1.8 + rand() * 2.4, 0, Math.PI * 2);
         ctx.fill();
       }
     } else {
@@ -463,7 +581,7 @@ function addSkinLights(THREE, scene, pedestal) {
   key.position.set(2.4, 3.8, 3.4);
   scene.add(key);
 
-  const rimColor = pedestal === 'royal' ? 0xe8c06a : 0xff5a16;
+  const rimColor = pedestal === 'royal' ? 0xe8c06a : pedestal === 'y2k' ? 0xf284b8 : 0xff5a16;
   const rim = new THREE.DirectionalLight(rimColor, 0.95);
   rim.position.set(-2.2, 2.0, -2.6);
   scene.add(rim);
@@ -475,7 +593,7 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
   if (!isLightbox) container.dataset.skinMounted = '1';
 
   const skinId = container.dataset.skin || 'vitiligo';
-  const pedestal = container.dataset.pedestal || (skinId === 'ivory-vow' ? 'royal' : 'industrial');
+  const pedestal = container.dataset.pedestal || (skinId === 'ivory-vow' ? 'royal' : skinId === 'y2k-cargo' ? 'y2k' : 'industrial');
 
   let deps;
   try {

@@ -622,7 +622,7 @@ body.loading{overflow:hidden}
 <div class="lb" id="lb" hidden><figure><div id="lbMedia"></div><figcaption><span><img class="lb-sm" src="assets/xerox/lx_smiley.png" alt=""><b id="lbName"></b> <span id="lbSub"></span></span><span class="nav"><button class="x" type="button" id="lbPrev" aria-label="Назад">←</button><button class="x" type="button" id="lbNext" aria-label="Вперёд">→</button><button class="x" type="button" id="lbX">закрыть ✕</button></span></figcaption></figure></div>
 
 <script type="module" src="vitiligo3d.js?v=6"></script>
-<script type="module" src="skins3d.js?v=6"></script>
+<script type="module" src="skins3d.js?v=7"></script>
 <script>
 (() => {
 const $ = s => document.querySelector(s);
@@ -1301,7 +1301,8 @@ const BUILD = {
     const L = lang === 'ru';
     const skins = [
       { id:'vitiligo', pedestal:'industrial' },
-      { id:'ivory-vow', pedestal:'royal' }
+      { id:'ivory-vow', pedestal:'royal' },
+      { id:'y2k-cargo', pedestal:'y2k' }
     ];
     let feed = '';
     const items = skins.map(s => {
