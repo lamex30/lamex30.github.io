@@ -5,14 +5,14 @@
 // ============================================================
 
 let threeDepsPromise = null;
-const cachedModels = new Map();
+const cachedBuffers = new Map();
 
 function loadThreeDeps() {
   if (!threeDepsPromise) {
     threeDepsPromise = Promise.all([
-      import('https://esm.sh/three@0.170.0'),
-      import('https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js'),
-      import('https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js'),
+      import('./assets/vendor/three/three.module.min.js'),
+      import('./assets/vendor/three/GLTFLoader.js'),
+      import('./assets/vendor/three/OrbitControls.js'),
     ]).then(([THREE, { GLTFLoader }, { OrbitControls }]) => ({
       THREE,
       GLTFLoader,
@@ -22,21 +22,40 @@ function loadThreeDeps() {
   return threeDepsPromise;
 }
 
-function loadModelTemplate(modelName = 'vitiligo') {
-  if (!cachedModels.has(modelName)) {
-    const p = loadThreeDeps().then(({ THREE, GLTFLoader }) => {
+function fetchModelBuffer(modelName = 'vitiligo') {
+  if (!cachedBuffers.has(modelName)) {
+    const p = fetch(`assets/models/${modelName}.glb`).then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.arrayBuffer();
+    });
+    cachedBuffers.set(modelName, p);
+  }
+  return cachedBuffers.get(modelName);
+}
+
+// Parse a fresh GLTF instance from cached ArrayBuffer so SkinnedMesh skeletons stay intact
+function loadModelInstance(modelName = 'vitiligo') {
+  return Promise.all([loadThreeDeps(), fetchModelBuffer(modelName)]).then(
+    ([{ THREE, GLTFLoader }, buffer]) => {
       const loader = new GLTFLoader();
       return new Promise((resolve, reject) => {
-        loader.load(
-          `assets/models/${modelName}.glb`,
+        loader.parse(
+          buffer.slice(0),
+          '',
           (gltf) => {
             const root = gltf.scene;
+            root.traverse((obj) => {
+              if (obj.isMesh) obj.frustumCulled = false;
+            });
+            root.updateMatrixWorld(true);
+
             const box = new THREE.Box3().setFromObject(root);
             const size = new THREE.Vector3();
             box.getSize(size);
 
             const scale = 2.22 / Math.max(size.y, 0.001);
             root.scale.setScalar(scale);
+            root.updateMatrixWorld(true);
 
             const box2 = new THREE.Box3().setFromObject(root);
             const center2 = new THREE.Vector3();
@@ -47,14 +66,11 @@ function loadModelTemplate(modelName = 'vitiligo') {
             wrap.add(root);
             resolve({ THREE, wrap });
           },
-          undefined,
           reject
         );
       });
-    });
-    cachedModels.set(modelName, p);
-  }
-  return cachedModels.get(modelName);
+    }
+  );
 }
 
 function addStudioLights(THREE, scene) {
@@ -210,14 +226,14 @@ async function mountCard(container) {
   });
   ro.observe(container);
 
-  const targetModel = container.dataset.model || modelName || 'vitiligo';
-  loadModelTemplate(targetModel)
+  const targetModel = container.dataset.model || 'vitiligo';
+  loadModelInstance(targetModel)
     .then(({ wrap }) => {
       if (disposed || !container.isConnected) {
         cleanup();
         return;
       }
-      model = wrap.clone(true);
+      model = wrap;
       scene.add(model);
       renderOnce();
       if (hovered) wake();
@@ -324,13 +340,13 @@ window.mountVitiligoLightbox = async function mountVitiligoLightbox(container, m
   ro.observe(container);
 
   const targetModel = container.dataset.model || modelName || 'vitiligo';
-  loadModelTemplate(targetModel)
+  loadModelInstance(targetModel)
     .then(({ wrap }) => {
       if (disposed || !container.isConnected) {
         cleanup();
         return;
       }
-      scene.add(wrap.clone(true));
+      scene.add(wrap);
       wake(3);
     })
     .catch(() => {});

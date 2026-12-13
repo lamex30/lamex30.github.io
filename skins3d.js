@@ -12,8 +12,8 @@ const textureCache = new Map();
 function loadThreeDeps() {
   if (!threeDepsPromise) {
     threeDepsPromise = Promise.all([
-      import('https://esm.sh/three@0.170.0'),
-      import('https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js'),
+      import('./assets/vendor/three/three.module.min.js'),
+      import('./assets/vendor/three/OrbitControls.js'),
     ]).then(([THREE, { OrbitControls }]) => ({ THREE, OrbitControls }));
   }
   return threeDepsPromise;
