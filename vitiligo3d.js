@@ -5,7 +5,7 @@
 // ============================================================
 
 let threeDepsPromise = null;
-let cachedModelPromise = null;
+const cachedModels = new Map();
 
 function loadThreeDeps() {
   if (!threeDepsPromise) {
@@ -22,13 +22,13 @@ function loadThreeDeps() {
   return threeDepsPromise;
 }
 
-function loadVitiligoTemplate() {
-  if (!cachedModelPromise) {
-    cachedModelPromise = loadThreeDeps().then(({ THREE, GLTFLoader }) => {
+function loadModelTemplate(modelName = 'vitiligo') {
+  if (!cachedModels.has(modelName)) {
+    const p = loadThreeDeps().then(({ THREE, GLTFLoader }) => {
       const loader = new GLTFLoader();
       return new Promise((resolve, reject) => {
         loader.load(
-          'assets/models/vitiligo.glb',
+          `assets/models/${modelName}.glb`,
           (gltf) => {
             const root = gltf.scene;
             const box = new THREE.Box3().setFromObject(root);
@@ -52,8 +52,9 @@ function loadVitiligoTemplate() {
         );
       });
     });
+    cachedModels.set(modelName, p);
   }
-  return cachedModelPromise;
+  return cachedModels.get(modelName);
 }
 
 function addStudioLights(THREE, scene) {
@@ -209,7 +210,8 @@ async function mountCard(container) {
   });
   ro.observe(container);
 
-  loadVitiligoTemplate()
+  const targetModel = container.dataset.model || modelName || 'vitiligo';
+  loadModelTemplate(targetModel)
     .then(({ wrap }) => {
       if (disposed || !container.isConnected) {
         cleanup();
@@ -224,7 +226,7 @@ async function mountCard(container) {
 }
 
 // Interactive Lightbox 3D viewer: drag to rotate 360° freely + scroll to zoom
-window.mountVitiligoLightbox = async function mountVitiligoLightbox(container) {
+window.mountVitiligoLightbox = async function mountVitiligoLightbox(container, modelName = 'vitiligo') {
   if (!container) return;
 
   let deps;
@@ -321,7 +323,8 @@ window.mountVitiligoLightbox = async function mountVitiligoLightbox(container) {
   });
   ro.observe(container);
 
-  loadVitiligoTemplate()
+  const targetModel = container.dataset.model || modelName || 'vitiligo';
+  loadModelTemplate(targetModel)
     .then(({ wrap }) => {
       if (disposed || !container.isConnected) {
         cleanup();
@@ -338,3 +341,5 @@ window.mountVitiligo3D = function mountVitiligo3D(root = document) {
     mountCard(el);
   });
 };
+
+window.mountVitiligo3D(document);

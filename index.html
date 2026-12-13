@@ -294,7 +294,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* 3D Minecraft Skins tab (floating sculptures in space, no card/halftone/text) */
 .skin-free{position:absolute;left:0;top:0;transform:translate3d(var(--x),var(--y),0);background:transparent;border:0;box-shadow:none;padding:0;user-select:none;touch-action:none}
-.skin-free-feed{position:relative;width:100%;height:440px;margin:0 0 18px;background:transparent;touch-action:none}
+.skin-free-feed{position:relative;width:min(340px,88vw);height:400px;margin:0 auto 20px;background:transparent;touch-action:none}
 .skin-3d{width:100%;height:100%;outline:none;cursor:grab}
 .skin-3d:active{cursor:grabbing}
 .skin3d-canvas{display:block;width:100%;height:100%;outline:none}
@@ -664,6 +664,12 @@ const CHARS = [
   { name:'Vitiligo', customSrc:'assets/xerox/vitiligo_photo.webp', w:800, h:1200,
     ru:'Текущий основной маскот. В реальном мире помогает скрываться пришельцам.',
     en:'Current main mascot. Helps aliens stay hidden in the real world.' },
+  { name:'Hadashi', is3d:true, model:'hadashi',
+    ru:'3D-модель пришельца. Наведи — крутится, клик — открыть в 3D.',
+    en:'3D alien model. Hover to spin, click to inspect in 3D.' },
+  { name:'Kenny', is3d:true, model:'kenny',
+    ru:'3D-модель пришельца. Наведи — крутится, клик — открыть в 3D.',
+    en:'3D alien model. Hover to spin, click to inspect in 3D.' },
   { name:'true lamex', f:'true-lamex', w:1680, h:945,
     ru:'Прошлый маскот для творческих направлений в соц. сетях.',
     en:'Previous mascot for creative work across social media.',
@@ -1337,9 +1343,17 @@ const BUILD = {
     return { html, feed: feedSec('music', L ? 'музыка' : 'music', feed), first:'music' };
   },
   characters(r){
+    const L = lang === 'ru';
     let feed = '';
     const items = CHARS.map(c => {
       const name = lang === 'en' && c.nameEn ? c.nameEn : c.name;
+      if(c.is3d){
+        const gal = [{ is3d:true, model:c.model, name:`${name} (3D)`, sub: L ? 'тащи чтобы крутить · колесо — масштаб' : 'drag to orbit · wheel to zoom' }];
+        const kMain = reg({ act:'lb', gal, i:0 });
+        const inner = `<div class="vit-3d char-vit3d" data-model="${c.model}"></div><div class="cap"><b>${esc(name)}<i>*</i></b>${c[lang]}</div><span class="badge">3D</span>`;
+        feed += `<figure class="print" data-k="${kMain}" style="--r:${((r()-.5)*4).toFixed(1)}deg" tabindex="0"><span class="tape" aria-hidden="true"></span>${inner}</figure>`;
+        return { pw: 360, ph: 430, html:(x, y, rot) => sheetHTML({ k:kMain, c:'chars', x, y, r: rot * .5, w: 360, label: `${name} 3D`, inner }) };
+      }
       const mainSrc = c.customSrc || `assets/characters/${c.f}.webp`;
       const gal = [{ src:mainSrc, name, sub: c[lang] }, ...(c.extra || []).map(e => ({ src:`assets/characters/extra/${e[0]}.webp`, name, sub:'extra' }))];
       const kMain = reg({ act:'lb', gal, i:0 });
@@ -1559,7 +1573,7 @@ function showLb(dir = 0){
   m.classList.remove('slide-next','slide-prev');
   if(g.is3d){
     m.innerHTML = `<div class="vit3d-lb-box" id="lb3d"></div>`;
-    if(window.mountVitiligoLightbox) window.mountVitiligoLightbox($('#lb3d'));
+    if(window.mountVitiligoLightbox) window.mountVitiligoLightbox($('#lb3d'), g.model || 'vitiligo');
   } else if(g.isSkin3d){
     m.innerHTML = `<div class="vit3d-lb-box" id="lb3d"></div>`;
     if(window.mountSkinLightbox) window.mountSkinLightbox($('#lb3d'), g.skinId, g.pedestal);

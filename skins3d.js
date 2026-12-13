@@ -446,3 +446,5 @@ window.mountSkinLightbox = function mountSkinLightbox(container, skinId, pedesta
   container.dataset.pedestal = pedestal;
   mountSkinScene(container, { isLightbox: true });
 };
+
+window.mountSkins3D(document);
