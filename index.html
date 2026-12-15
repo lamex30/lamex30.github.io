@@ -622,7 +622,7 @@ body.loading{overflow:hidden}
 <div class="lb" id="lb" hidden><figure><div id="lbMedia"></div><figcaption><span><img class="lb-sm" src="assets/xerox/lx_smiley.png" alt=""><b id="lbName"></b> <span id="lbSub"></span></span><span class="nav"><button class="x" type="button" id="lbPrev" aria-label="Назад">←</button><button class="x" type="button" id="lbNext" aria-label="Вперёд">→</button><button class="x" type="button" id="lbX">закрыть ✕</button></span></figcaption></figure></div>
 
 <script type="module" src="vitiligo3d.js?v=6"></script>
-<script type="module" src="skins3d.js?v=7"></script>
+<script type="module" src="skins3d.js?v=8"></script>
 <script>
 (() => {
 const $ = s => document.querySelector(s);
@@ -653,7 +653,7 @@ const D = 'assets/design/';
 const WORKS = {
   designPreview:[['previews/neyroset-polgoda',1280,720],['previews/buton-v-den',1280,720],['diverron/10-strategiy',1280,720],['diverron/luchshiy-start',1280,720],['diverron/keysy-20k',1280,720],['diverron/metro-poezd',1280,720],['diverron/karta-ofis',1280,720],['diverron/muzhskoe-zhenskoe',1280,720],['diverron/stroyka',1280,720],['diverron/yagodny-farm',1280,720],['diverron/pshenic',1280,720],['diverron/ccd-planet',1280,720],['diverron/scam',1280,720],['diverron/bespolezno',1280,720]],
   designInfographic:[['lamp/card-01-cover',900,1200,[['lamp/card-02-features',900,1200],['lamp/card-03-lifestyle',900,1200],['lamp/card-04-details',900,1200],['lamp/card-05-dimensions',900,1200],['lamp/card-06-cover-square',1000,1000]]],['card-smartband',900,1200],['card-sneakers',900,1200],['card-lego',900,1200],['card-ushanka',900,1200],['card-screwdriver',900,1200],['card-sky-toy',900,1200]],
-  designPosters:[['posters/deti-cvety',1672,941],['posters/poster-leyn',1024,1536],['posters/vitiligo-showboard-4x5',1200,1500,[['posters/vitiligo-showboard-16x9',1920,1080]]],['posters/ivory-vow-showboard-4x5',1200,1500,[['posters/ivory-vow-showboard-16x9',1920,1080]]],['posters/y2k-cargo-showboard-4x5',1200,1500,[['posters/y2k-cargo-showboard-16x9',1920,1080]]],['benzin-bold',1120,1680],['debian',1188,1680]],
+  designPosters:[['posters/deti-cvety',1672,941],['posters/poster-leyn',1024,1536],['posters/vitiligo-showboard-4x5',1200,1500,[['posters/vitiligo-showboard-16x9',1920,1080]]],['posters/ivory-vow-showboard-4x5',1200,1500,[['posters/ivory-vow-showboard-16x9',1920,1080]]],['posters/y2k-cargo-showboard-4x5',1200,1500,[['posters/y2k-cargo-showboard-16x9',1920,1080]]],['posters/hadashi-showboard-4x5',1200,1500,[['posters/hadashi-showboard-16x9',1920,1080]]],['benzin-bold',1120,1680],['debian',1188,1680]],
   designCovers:[['covers/treme-o-chao',1680,1680],['covers/desliza',1680,1680],['covers/fall-through-the-floor',1254,1254],['covers/no-sleeppp',1254,1254],['covers/kusaysya-gromche',1254,1254]],
   designEmotes:[['emotes-static/w',954,1000],['emotes-static/angry',1000,559],['emotes-static/clown',1000,1000],['emotes-static/cool',954,1000],['emotes-static/heart',954,1000]]
 };
@@ -1302,7 +1302,8 @@ const BUILD = {
     const skins = [
       { id:'vitiligo', pedestal:'industrial' },
       { id:'ivory-vow', pedestal:'royal' },
-      { id:'y2k-cargo', pedestal:'y2k' }
+      { id:'y2k-cargo', pedestal:'y2k' },
+      { id:'hadashi', pedestal:'hadashi' }
     ];
     let feed = '';
     const items = skins.map(s => {

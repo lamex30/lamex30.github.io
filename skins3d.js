@@ -164,6 +164,12 @@ function buildMinecraftSkin(THREE, texture, poseVariant = 'vitiligo') {
     lArmGroup.rotation.set(0.08, 0, 0.09);
     rLegGroup.rotation.set(-0.04, 0, -0.02);
     lLegGroup.rotation.set(0.05, 0, 0.02);
+  } else if (poseVariant === 'hadashi') {
+    headGroup.rotation.set(0.03, -0.09, -0.02);
+    rArmGroup.rotation.set(0.06, 0, -0.09);
+    lArmGroup.rotation.set(-0.07, 0, 0.08);
+    rLegGroup.rotation.set(0.05, 0, -0.02);
+    lLegGroup.rotation.set(-0.04, 0, 0.02);
   } else {
     headGroup.rotation.set(0.01, 0.07, -0.01);
     rArmGroup.rotation.set(-0.06, 0, -0.07);
@@ -263,7 +269,7 @@ function build2DPlaqueFrames(THREE, kind) {
     c.width = SIZE;
     c.height = SIZE;
     const ctx = c.getContext('2d');
-    const seedBase = kind === 'royal' ? 7711 : kind === 'y2k' ? 5197 : 3317;
+    const seedBase = kind === 'royal' ? 7711 : kind === 'y2k' ? 5197 : kind === 'hadashi' ? 9137 : 3317;
     const rand = seededRand(seedBase + f * 997);
     const cx = SIZE / 2;
     const cy = SIZE / 2;
@@ -440,6 +446,108 @@ function build2DPlaqueFrames(THREE, kind) {
         ctx.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 1.8 + rand() * 2.4, 0, Math.PI * 2);
         ctx.fill();
       }
+    } else if (kind === 'hadashi') {
+      // HADASHI: Deep forest-obsidian & alien sage-green risograph plaque with thorny bramble halo & 6-frame boil
+      const jx = (rand() - 0.5) * 4.5;
+      const jy = (rand() - 0.5) * 4.5;
+
+      // Misregistered alien sage-green risograph backing blob
+      ctx.save();
+      traceAmorphousBlob(ctx, cx - 7 + jx, cy + 6 + jy, 88, 22, rand, true, phase + 0.6);
+      ctx.fillStyle = '#6da65f';
+      ctx.fill();
+      ctx.restore();
+
+      // Secondary offset muted scarf-taupe lip
+      ctx.save();
+      traceAmorphousBlob(ctx, cx + 6 + jx * 0.7, cy - 5 + jy * 0.7, 85, 22, rand, true, phase + 1.2);
+      ctx.fillStyle = '#524b4d';
+      ctx.fill();
+      ctx.restore();
+
+      // Main deep obsidian-moss amorphous plaque
+      ctx.save();
+      traceAmorphousBlob(ctx, cx + jx * 0.5, cy + jy * 0.5, 83, 22, rand, true, phase);
+      ctx.fillStyle = '#141b15';
+      ctx.fill();
+      ctx.clip();
+
+      // Inner dark forest-green pool
+      traceAmorphousBlob(ctx, cx + 3, cy - 2, 61, 18, rand, false, phase + 1.5);
+      ctx.fillStyle = '#243a25';
+      ctx.fill();
+
+      // Forest & sage risograph halftone dots
+      drawHalftoneDots(ctx, SIZE, 11, 'rgba(130, 192, 112, 0.34)', (f % 3) * 1.5, ((f + 1) % 3) * 1.4, true);
+      drawHalftoneDots(ctx, SIZE, 15, 'rgba(200, 215, 195, 0.22)', -(f % 2) * 2.0, (f % 3) * 1.6, true);
+      ctx.restore();
+
+      // Double-pass hand-sketched boiling contour (deep obsidian ink + sage inner rim)
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      traceAmorphousBlob(ctx, cx + jx * 0.5, cy + jy * 0.5, 83, 22, rand, true, phase);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#090d0a';
+      ctx.stroke();
+
+      traceAmorphousBlob(ctx, cx + (rand() - 0.5) * 3, cy + (rand() - 0.5) * 3, 74, 20, rand, false, phase + 0.22);
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = '#7bb86c';
+      ctx.stroke();
+
+      // Tangled thorny bramble ring around the perimeter (matching Hadashi showboard wreath)
+      ctx.save();
+      ctx.strokeStyle = '#6da65f';
+      ctx.lineWidth = 2.1;
+      for (let strand = 0; strand < 2; strand++) {
+        ctx.beginPath();
+        const segs = 36;
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          const wave = Math.sin(a * 9 + strand * 2.1 + phase) * 4.5 + (rand() - 0.5) * 1.8;
+          const rr = 93 + strand * 4 + wave;
+          const px = cx + Math.cos(a) * rr;
+          const py = cy + Math.sin(a) * rr;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      // Sharp bramble thorns along the ring
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2 + 0.2 + rand() * 0.18;
+        const rr = 95 + rand() * 5;
+        const bx = cx + Math.cos(a) * rr;
+        const by = cy + Math.sin(a) * rr;
+        const tipA = a + (i % 2 === 0 ? 0.45 : -0.45);
+        const len = 7 + rand() * 4;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(tipA) * len, by + Math.sin(tipA) * len);
+        ctx.strokeStyle = i % 2 === 0 ? '#9ed48a' : '#090d0a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Boiling 4-point alien stars & ink flecks
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 + 0.5 + f * 0.1 + rand() * 0.2;
+        const rr = 101 + rand() * 14;
+        const sx = cx + Math.cos(a) * rr;
+        const sy = cy + Math.sin(a) * rr;
+        const starR = 5.5 + rand() * 4;
+        drawFourPointStar(ctx, sx + 1.4, sy + 1.4, starR, '#090d0a');
+        drawFourPointStar(ctx, sx, sy, starR, i % 2 === 0 ? '#9ed48a' : '#c8d3c4');
+      }
+      for (let i = 0; i < 9; i++) {
+        const a = rand() * Math.PI * 2;
+        const rr = 88 + rand() * 24;
+        ctx.fillStyle = i % 3 === 0 ? '#7bb86c' : i % 3 === 1 ? '#524b4d' : '#090d0a';
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 1.8 + rand() * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else {
       // VITILIGO: Jagged Xerox ink-splatter & orange risograph amorphous plaque with 6-frame boil
       const jx = (rand() - 0.5) * 5;
@@ -581,7 +689,7 @@ function addSkinLights(THREE, scene, pedestal) {
   key.position.set(2.4, 3.8, 3.4);
   scene.add(key);
 
-  const rimColor = pedestal === 'royal' ? 0xe8c06a : pedestal === 'y2k' ? 0xf284b8 : 0xff5a16;
+  const rimColor = pedestal === 'royal' ? 0xe8c06a : pedestal === 'y2k' ? 0xf284b8 : pedestal === 'hadashi' ? 0x76b368 : 0xff5a16;
   const rim = new THREE.DirectionalLight(rimColor, 0.95);
   rim.position.set(-2.2, 2.0, -2.6);
   scene.add(rim);
@@ -593,7 +701,7 @@ async function mountSkinScene(container, { isLightbox = false } = {}) {
   if (!isLightbox) container.dataset.skinMounted = '1';
 
   const skinId = container.dataset.skin || 'vitiligo';
-  const pedestal = container.dataset.pedestal || (skinId === 'ivory-vow' ? 'royal' : skinId === 'y2k-cargo' ? 'y2k' : 'industrial');
+  const pedestal = container.dataset.pedestal || (skinId === 'ivory-vow' ? 'royal' : skinId === 'y2k-cargo' ? 'y2k' : skinId === 'hadashi' ? 'hadashi' : 'industrial');
 
   let deps;
   try {
