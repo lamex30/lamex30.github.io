@@ -1002,38 +1002,107 @@ body.in-finale .next-cat-btn:hover {
   .fin-visual { display: none; }
 }
 @media (max-width: 760px) {
-  :root { --top-h: 58px; --bot-h: 42px; }
+  :root { --top-h: 50px; --bot-h: 34px; }
   .sfx-btn span.sfx-lbl, #accentLbl, .bb-dots, .bb-track, .rail-arrows, .ink-flood { display: none; }
-  .hud-top { padding: 0 12px; gap: 8px; }
-  .brand-home { font-size: 13.5px; gap: 7px; }
-  .brand-home img { width: 22px; height: 22px; }
-  .hero-sec { grid-template-columns: 1fr; padding: calc(var(--top-h) + 18px) 16px 48px; gap: 22px; }
-  .hero-title { font-size: clamp(40px, 12vw, 56px); }
-  .hero-figure-card { height: 390px; }
-  .hero-jp-giant { right: 10px; top: 10px; font-size: 28px; color: #fff; text-shadow: 2px 2px 0 var(--ink); }
-  .hero-bg-logo { width: 250px; right: -80px; bottom: -36px; }
+
+  /* Thinner diagonal ribbon so mobile screens stay airy & readable */
+  .slash-ribbon { height: 150px; border-width: 2px; }
+
+  /* Compact top HUD */
+  .hud-top { padding: 0 12px; gap: 6px; border-bottom-width: 1.5px; }
+  .brand-home { font-size: 13px; gap: 6px; }
+  .brand-home img { width: 20px; height: 20px; }
+  .hud-controls { gap: 5px; }
+  .sfx-btn, .accent-trigger, .lang-toggle { height: 28px; border-width: 1.5px; }
+  .sfx-btn { padding: 0 7px; }
+  .accent-trigger { padding: 0 7px; gap: 5px; }
+  .accent-dot { width: 11px; height: 11px; }
+  .lang-toggle button { padding: 0 7px; font-size: 9.5px; }
+  .accent-menu { width: 184px; }
+  .sw-row { height: 36px; font-size: 10px; }
+
+  /* Clean, compact Hero */
+  .hero-sec { grid-template-columns: 1fr; padding: calc(var(--top-h) + 14px) 14px 34px; gap: 18px; min-height: auto; }
+  .hero-kicker { font-size: 9px; padding: 3px 8px; border-width: 1.5px; margin-bottom: 8px; }
+  .hero-title { font-size: clamp(34px, 10.5vw, 44px); }
+  .hero-hashtag { font-size: 14px; padding: 4px 10px; border-width: 1.5px; box-shadow: 3px 3px 0 var(--ink); margin-top: 8px; }
+  .hero-bio-card { margin-top: 12px; padding: 12px 14px; border-width: 1.5px; border-left-width: 4px; box-shadow: 4px 4px 0 var(--ink); }
+  .hero-bio-card p { font-size: 12px; line-height: 1.52; }
+  .hero-facts { margin-top: 10px; padding-top: 8px; gap: 6px 10px; font-size: 9.5px; }
+  .hero-facts dt { font-size: 8px; }
+  .hero-bio-foot { margin-top: 9px; padding-top: 8px; font-size: 9px; }
+  .hero-figure-card { height: 300px; border-width: 2px; }
+  .hero-jp-giant { right: 8px; top: 8px; font-size: 22px; color: #fff; text-shadow: 2px 2px 0 var(--ink); }
+  .hero-bg-logo { width: 195px; right: -64px; bottom: -28px; opacity: 0.09; }
+
+  /* Slimmer marquee band */
+  .kinetic-strip { padding: 7px 0; border-width: 1.5px; }
+  .kinetic-strip-track { font-size: 10px; gap: 22px; }
+
+  /* Airy, compact work chapters */
   .pin-chapter { height: auto !important; }
-  .pin-sticky { position: static; height: auto; overflow: visible; padding: 36px 16px 28px; }
-  .sub-bar { gap: 6px; }
-  .ui-btn { padding: 7px 10px; font-size: 10px; }
-  .rail-stage { overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; padding-bottom: 6px; }
-  .rail-stage::-webkit-scrollbar { height: 4px; }
-  .rail-stage::-webkit-scrollbar-thumb { background: var(--ink); }
-  .rail-track { transform: none !important; width: max-content; padding: 8px 2px 12px; }
-  .k-card, .k-card.wide, .k-card.dev, .k-card.skin, .k-card.ch3d { width: 80vw; scroll-snap-align: start; }
+  .pin-sticky { position: static; height: auto; overflow: visible; padding: 26px 14px 18px; gap: 8px; }
+  .ch-head { gap: 8px; }
+  .ch-head-row { gap: 8px; }
+  .ch-kicker { font-size: 8.5px; padding: 3px 7px; border-width: 1.5px; margin-bottom: 4px; }
+  .ch-title-mask { padding: 8px 10px 10px 4px; margin: -8px -10px -10px -4px; }
+  .ch-title { font-size: clamp(20px, 6.2vw, 25px); }
+  .reel-note-inline { font-size: 10px; padding: 5px 9px; border-width: 1.5px; border-left-width: 3.5px; }
+
+  /* Single-row sleek subcategory strip (no cluttered multi-row wall!) */
+  .sub-bar { flex-wrap: nowrap; overflow-x: auto; width: 100%; gap: 6px; padding-bottom: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .sub-bar::-webkit-scrollbar { display: none; }
+  .ui-btn { flex: 0 0 auto; padding: 5px 9px; font-size: 9.5px; border-width: 1.5px; gap: 5px; }
+  .ui-btn[aria-pressed="true"] { box-shadow: 2px 2px 0 var(--ink); transform: none; }
+
+  /* Compact, proportional swipeable cards (shows next card edge -> clear affordance!) */
+  .rail-stage { overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; margin: 4px -14px; padding: 0 14px 6px; }
+  .rail-stage::-webkit-scrollbar { height: 3px; }
+  .rail-stage::-webkit-scrollbar-thumb { background: rgba(10,10,12,0.4); }
+  .rail-track { transform: none !important; width: max-content; gap: 12px; padding: 4px 2px 8px; }
+  .k-card, .k-card.sq { width: 62vw; max-width: 248px; border-width: 1.5px; box-shadow: 3px 3px 0 var(--ink); scroll-snap-align: start; }
+  .k-card.wide, .k-card.dev { width: 72vw; max-width: 290px; border-width: 1.5px; box-shadow: 3px 3px 0 var(--ink); scroll-snap-align: start; }
+  .k-card.skin, .k-card.ch3d { width: 66vw; max-width: 264px; border-width: 1.5px; box-shadow: 3px 3px 0 var(--ink); scroll-snap-align: start; }
+  .k-media { height: 215px; }
   .k-card.wide .k-media { height: auto; aspect-ratio: 16 / 10; }
-  .k-card.skin .k-media { height: 340px; }
-  .k-card.ch3d .k-media { height: 290px; }
-  .sub-gate { width: 112px; height: 280px; scroll-snap-align: start; }
-  .sub-gate b { font-size: 15px; }
-  .finale-sec { height: auto; background: var(--ink); }
-  .finale-sticky { position: static; height: auto; padding: 64px 16px 104px; }
+  .k-card.dev .k-media { height: 150px; }
+  .k-card.skin .k-media { height: 255px; }
+  .k-card.ch3d .k-media { height: 215px; }
+  .k-foot { padding: 8px 10px; gap: 6px; }
+  .k-slot { font-size: 10.5px; }
+  .k-pill { font-size: 8px; padding: 3px 5px; }
+  .k-sub-desc { font-size: 10.5px; padding: 7px 10px 9px; line-height: 1.42; }
+  .k-sale { font-size: 8.5px; padding: 4px 6px; }
+  .sub-gate { width: 72px; height: 215px; padding: 12px 8px; border-width: 1.5px; box-shadow: 3px 3px 0 var(--accent); scroll-snap-align: start; }
+  .sub-gate small, .sub-gate span { font-size: 8px; }
+  .sub-gate b { font-size: 12.5px; }
+  .rail-meta { font-size: 9px; opacity: 0.72; }
+
+  /* Hide floating jump button over cards on mobile; show clean BACK TO TOP ONLY on black finale! */
+  .next-cat-btn {
+    opacity: 0; pointer-events: none;
+    padding: 8px 16px; font-size: 10px; bottom: 20px;
+  }
+  body.in-finale .next-cat-btn {
+    opacity: 1; pointer-events: auto; bottom: 22px;
+  }
+
+  /* Clean full-screen pitch-black finale on mobile */
+  .finale-sec { height: auto; min-height: 100svh; background: var(--ink); display: flex; align-items: center; }
+  .finale-sticky { position: static; height: auto; width: 100%; padding: 48px 16px 88px; }
+  .fin-kicker { font-size: 9.5px; margin-bottom: 12px; }
+  .fin-logo-img { width: min(260px, 82%); margin-bottom: 16px; }
+  .fin-desc { font-size: 11.5px; line-height: 1.55; margin-bottom: 20px; }
   .fin-scroll-cue { display: none; }
-  .fin-actions { grid-template-columns: 1fr; }
-  .next-cat-btn { padding: 8px 14px; font-size: 10px; bottom: calc(var(--bot-h) + 10px); }
-  .bb-left-alien img { height: 20px; }
-  .bb-right { font-size: 9.5px; gap: 6px; }
-  .accent-menu { width: 192px; }
+  .fin-actions { grid-template-columns: 1fr; gap: 10px; }
+  .fin-card { padding: 12px 13px; border-width: 1.5px; }
+  .fin-card small { font-size: 8.5px; }
+  .fin-card b { font-size: 12.5px; }
+
+  /* Slimmer bottom bar (slides cleanly out of screen on finale!) */
+  .bottom-bar { padding: 0 12px; }
+  .bb-left-alien img { height: 18px; }
+  .bb-right { font-size: 9px; gap: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }
@@ -2677,7 +2746,33 @@ function updateFrame() {
       }
     }
   } else {
-    // Mobile: keep finale visible cleanly
+    // Mobile: run exact same ribbon-behind-red-text outline detection on all visible chapter titles!
+    const mHalfH = 76 * ribSy + 58;
+    $$('.ch-title').forEach(titleEl => {
+      const span = titleEl.querySelector('span');
+      if (!span) return;
+      const b = span.getBoundingClientRect();
+      if (b.bottom > 0 && b.top < winHCache) {
+        const py = (b.top + b.bottom) * 0.5;
+        const hit = [b.left, (b.left + b.right) * 0.5, b.right].some(px => {
+          const d = -(px - rCx) * sinR + (py - rCy) * cosR;
+          return Math.abs(d) <= mHalfH;
+        });
+        span.classList.toggle('over-ribbon', hit);
+        titleEl.classList.toggle('over-ribbon', hit);
+      }
+    });
+
+    // Mobile: hide top & bottom navigation bars smoothly when entering the black finale!
+    const hudP = easeOut3(invLerp(finP, 0.08, 0.60));
+    hudTop.style.transform = hudP <= 0.001 ? '' : `translate3d(0, ${(-hudP * 115).toFixed(1)}%, 0)`;
+    hudTop.style.opacity = (1 - hudP).toFixed(3);
+    hudTop.style.pointerEvents = hudP > 0.6 ? 'none' : '';
+    bottomBar.style.transform = hudP <= 0.001 ? '' : `translate3d(0, ${(hudP * 115).toFixed(1)}%, 0)`;
+    bottomBar.style.opacity = (1 - hudP).toFixed(3);
+    bottomBar.style.pointerEvents = hudP > 0.6 ? 'none' : '';
+
+    // Mobile: keep finale elements cleanly visible
     [finKicker, finLogo, finDesc, finVisual, ...finCards].forEach(el => {
       if (el) { el.style.opacity = '1'; el.style.transform = ''; el.classList.add('settled'); }
     });
